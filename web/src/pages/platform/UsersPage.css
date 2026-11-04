@@ -1,0 +1,154 @@
+
+.platform-users-page {
+  display: grid;
+  gap: 24px;
+}
+
+.platform-users-panel {
+  background: white;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.platform-users-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.platform-users-toolbar h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.platform-users-toolbar p {
+  color: #718096;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+.platform-users-toolbar input {
+  width: 300px;
+  max-width: 100%;
+  padding: 11px;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.platform-users-table-wrapper {
+  overflow-x: auto;
+}
+
+.platform-users-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.platform-users-table th,
+.platform-users-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #edf0f4;
+  white-space: nowrap;
+}
+
+.platform-users-table th {
+  color: #718096;
+  font-weight: 600;
+}
+
+.platform-users-table td:first-child {
+  min-width: 170px;
+}
+
+.platform-users-table td:first-child strong,
+.platform-users-table td:first-child small {
+  display: block;
+}
+
+.platform-users-table td:first-child small {
+  color: #718096;
+  margin-top: 5px;
+}
+
+.user-role,
+.user-status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.user-role.super_admin {
+  color: #285ca0;
+  background: #e9f1ff;
+}
+
+.user-role.user {
+  color: #526176;
+  background: #eef1f5;
+}
+
+.user-status.active {
+  color: #16764d;
+  background: #e7f6ee;
+}
+
+.user-status.suspended,
+.user-status.deactivated {
+  color: #a33d3d;
+  background: #fceaea;
+}
+
+.user-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.user-actions button {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #fceaea;
+  color: #a33d3d;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.user-actions button.role-action {
+  background: #e9f1ff;
+  color: #285ca0;
+}
+
+.user-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (max-width: 700px) {
+  .platform-users-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .platform-users-toolbar input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.audit-details {
+  max-width: 260px;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}

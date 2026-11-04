@@ -1,0 +1,66 @@
+
+.platform-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.platform-page-heading h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.platform-page-heading p {
+  margin: 8px 0 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.platform-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.platform-stat-card {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.platform-stat-card span {
+  color: #66758a;
+  font-size: 13px;
+}
+
+.platform-stat-card strong {
+  font-size: 30px;
+}
+
+.platform-stat-card small {
+  color: #8592a3;
+}
+
+.platform-error {
+  padding: 14px;
+  background: #fff0f0;
+  border: 1px solid #f2caca;
+  color: #a32d2d;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .platform-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .platform-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

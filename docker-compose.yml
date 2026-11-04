@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: physio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: physio_db
+      POSTGRES_USER: physio_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - physio_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U physio_app -d physio_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  physio_postgres_data:

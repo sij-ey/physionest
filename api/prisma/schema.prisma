@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum OrganizationRole {
+  OWNER
+  CLINIC_ADMIN
+  PHYSIOTHERAPIST
+  ASSISTANT
+  PATIENT
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum CareRelationshipStatus {
+  ACTIVE
+  ENDED
+}
+
+enum ExerciseDifficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ExerciseStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum ProgramStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum CompletionStatus {
+  COMPLETED
+  SKIPPED
+}
+
+enum PlatformRole {
+  USER
+  SUPER_ADMIN
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum AuditEventType {
+  ORGANIZATION_CREATED
+  ORGANIZATION_STATUS_CHANGED
+  USER_STATUS_CHANGED
+  PLATFORM_ROLE_CHANGED
+
+  MEMBERSHIP_CREATED
+  MEMBERSHIP_STATUS_CHANGED
+  MEMBERSHIP_ROLE_CHANGED
+
+  INVITATION_CREATED
+  INVITATION_ACCEPTED
+  INVITATION_REVOKED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  firebaseUid  String?       @unique
+  email        String?       @unique
+  displayName  String?
+  status       AccountStatus @default(ACTIVE)
+  platformRole PlatformRole  @default(USER)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  memberships            OrganizationMembership[]
+  therapistRelationships CareRelationship[]       @relation("TherapistCareRelationships")
+  patientProfile         Patient?                 @relation("PatientAccount")
+  createdPrograms        ExerciseProgram[]        @relation("ProgramCreator")
+  createdAssignments     ProgramAssignment[]      @relation("AssignmentCreator")
+  sentInvitations        OrganizationInvitation[] @relation("OrganizationInvitationCreator")
+  auditEvents            AuditEvent[]             @relation("AuditActor")
+
+  @@index([status])
+}
+
+model Organization {
+  id          String                   @id @default(cuid())
+  name        String
+  slug        String                   @unique
+  status      OrganizationStatus       @default(ACTIVE)
+  memberships OrganizationMembership[]
+  createdAt   DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime                 @updatedAt @db.Timestamptz(3)
+
+  patients           Patient[]
+  careRelationships  CareRelationship[]
+  exercises          Exercise[]
+  programs           ExerciseProgram[]
+  programAssignments ProgramAssignment[]
+  invitations        OrganizationInvitation[]
+}
+
+model OrganizationMembership {
+  id             String           @id @default(cuid())
+  userId         String
+  organizationId String
+  role           OrganizationRole
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId, role, status])
+  @@index([userId, status])
+}
+
+model Patient {
+  id             String    @id @default(cuid())
+  organizationId String
+  firstName      String
+  lastName       String
+  dateOfBirth    DateTime? @db.Date
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  careRelationships  CareRelationship[]
+  userId             String?             @unique
+  user               User?               @relation("PatientAccount", fields: [userId], references: [id], onDelete: SetNull)
+  programAssignments ProgramAssignment[]
+
+  @@index([organizationId, lastName, firstName])
+}
+
+model CareRelationship {
+  id              String                 @id @default(cuid())
+  organizationId  String
+  patientId       String
+  therapistUserId String
+  status          CareRelationshipStatus @default(ACTIVE)
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patient      Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  therapist    User         @relation("TherapistCareRelationships", fields: [therapistUserId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, patientId, therapistUserId])
+  @@index([therapistUserId, status])
+  @@index([organizationId, patientId, status])
+}
+
+model Exercise {
+  id             String             @id @default(cuid())
+  organizationId String
+  title          String
+  description    String?
+  instructions   String
+  bodyRegion     String?
+  difficulty     ExerciseDifficulty @default(BEGINNER)
+  equipment      String?
+  status         ExerciseStatus     @default(ACTIVE)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  programItems ProgramItem[]
+
+  @@index([organizationId, status, title])
+  @@index([organizationId, bodyRegion])
+}
+
+model ExerciseProgram {
+  id              String        @id @default(cuid())
+  organizationId  String
+  createdByUserId String
+  title           String
+  description     String?
+  status          ProgramStatus @default(ACTIVE)
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdBy User @relation("ProgramCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  versions    ProgramVersion[]
+  assignments ProgramAssignment[]
+
+  @@index([organizationId, status, title])
+}
+
+model ProgramVersion {
+  id          String    @id @default(cuid())
+  programId   String
+  version     Int
+  publishedAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  program ExerciseProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  items       ProgramItem[]
+  assignments ProgramAssignment[]
+
+  @@unique([programId, version])
+  @@index([programId, publishedAt])
+}
+
+model ProgramItem {
+  id                   String  @id @default(cuid())
+  programVersionId     String
+  exerciseId           String?
+  exerciseTitle        String
+  exerciseInstructions String
+  sets                 Int?
+  repetitions          Int?
+  holdSeconds          Int?
+  frequency            String?
+  notes                String?
+  sortOrder            Int     @default(0)
+
+  programVersion ProgramVersion @relation(fields: [programVersionId], references: [id], onDelete: Cascade)
+
+  exercise Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+
+  completionRecords CompletionRecord[]
+
+  @@index([programVersionId, sortOrder])
+  @@index([exerciseId])
+}
+
+model ProgramAssignment {
+  id               String           @id @default(cuid())
+  organizationId   String
+  patientId        String
+  programId        String
+  programVersionId String
+  assignedByUserId String
+  status           AssignmentStatus @default(ACTIVE)
+  startDate        DateTime         @default(now()) @db.Date
+  endDate          DateTime?        @db.Date
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+
+  program ExerciseProgram @relation(fields: [programId], references: [id], onDelete: Restrict)
+
+  programVersion ProgramVersion @relation(fields: [programVersionId], references: [id], onDelete: Restrict)
+
+  assignedBy User @relation("AssignmentCreator", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+
+  completionRecords CompletionRecord[]
+
+  @@index([organizationId, patientId, status])
+  @@index([patientId, status])
+  @@index([programVersionId])
+}
+
+model CompletionRecord {
+  id            String           @id @default(cuid())
+  assignmentId  String
+  programItemId String
+  status        CompletionStatus
+  feedback      String?
+  completedAt   DateTime         @default(now()) @db.Timestamptz(3)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+
+  assignment ProgramAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  programItem ProgramItem @relation(fields: [programItemId], references: [id], onDelete: Restrict)
+
+  @@index([assignmentId, completedAt])
+  @@index([programItemId, completedAt])
+}
+
+model OrganizationInvitation {
+  id              String           @id @default(cuid())
+  organizationId  String
+  email           String
+  role            OrganizationRole
+  tokenHash       String           @unique
+  expiresAt       DateTime         @db.Timestamptz(3)
+  acceptedAt      DateTime?        @db.Timestamptz(3)
+  revokedAt       DateTime?        @db.Timestamptz(3)
+  invitedByUserId String
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation("OrganizationInvitationCreator", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, email])
+  @@index([expiresAt])
+  @@index([invitedByUserId])
+}
+
+model AuditEvent {
+  id String @id @default(cuid())
+
+  actorUserId String
+  targetType  String
+  targetId    String
+
+  eventType AuditEventType
+
+  details Json?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  actor User @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([actorUserId])
+  @@index([eventType])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
