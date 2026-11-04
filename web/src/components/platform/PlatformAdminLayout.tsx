@@ -18,7 +18,7 @@ export default function PlatformAdminLayout() {
         <div className="platform-brand">
           <div className="platform-brand-icon">OF</div>
           <div>
-            <strong>OrthoFlex</strong>
+            <strong>Physionest</strong>
             <span>Platform Console</span>
           </div>
         </div>
@@ -60,7 +60,7 @@ export default function PlatformAdminLayout() {
         <header className="platform-topbar">
           <div>
             <strong>Platform Administration</strong>
-            <span>Manage the OrthoFlex platform</span>
+            <span>Manage the Physionest platform</span>
           </div>
           <div className="platform-user-indicator">
             <span className="platform-online-dot" />

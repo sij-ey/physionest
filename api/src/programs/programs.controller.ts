@@ -36,6 +36,34 @@ const CLINICAL_ROLES = [
 export class ProgramsController {
   constructor(private readonly programsService: ProgramsService) {}
 
+  @Get()
+  @RequireOrganizationRoles(...CLINICAL_ROLES)
+  @ApiOperation({ summary: 'List active exercise programs' })
+  list(
+    @Param('organizationId') organizationId: string,
+    @Req() req: OrganizationRequest,
+  ) {
+    return this.programsService.list(
+      organizationId,
+      req.organizationMembership.role,
+    );
+  }
+
+  @Get(':programId')
+  @RequireOrganizationRoles(...CLINICAL_ROLES)
+  @ApiOperation({ summary: 'Get an exercise program and its versions' })
+  get(
+    @Param('organizationId') organizationId: string,
+    @Param('programId') programId: string,
+    @Req() req: OrganizationRequest,
+  ) {
+    return this.programsService.get(
+      organizationId,
+      programId,
+      req.organizationMembership.role,
+    );
+  }
+  
   @Post()
   @RequireOrganizationRoles(...CLINICAL_ROLES)
   @ApiOperation({ summary: 'Create a draft exercise program' })
@@ -63,6 +91,7 @@ export class ProgramsController {
     return this.programsService.publish(
       organizationId,
       programId,
+      req.appUser.id,
       req.organizationMembership.role,
     );
   }
@@ -100,6 +129,7 @@ export class ProgramsController {
     return this.programsService.saveDraft(
         organizationId,
         programId,
+        req.appUser.id,
         req.organizationMembership.role,
         dto,
     );

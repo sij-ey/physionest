@@ -40,10 +40,10 @@ export class OrganizationAccessGuard implements CanActivate {
     const organizationId = request.params.organizationId;
     const userId = request.appUser?.id;
 
-    // Allow platform SUPER_ADMIN to bypass organization membership checks
-    if (request.appUser?.platformRole === 'SUPER_ADMIN') {
-      return true;
-    }
+    // // Allow platform SUPER_ADMIN to bypass organization membership checks
+    // if (request.appUser?.platformRole === 'SUPER_ADMIN') {
+    //   return true;
+    // }
 
     if (!userId || !organizationId) {
       throw new ForbiddenException(

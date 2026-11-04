@@ -191,7 +191,7 @@ export default function ExerciseLibraryPage() {
     <main className="exercise-library">
       <header className="exercise-library-header">
         <div>
-          <p className="exercise-eyebrow">OrthoFlex / Clinical tools</p>
+          <p className="exercise-eyebrow">Physionest / Clinical tools</p>
           <h1>Exercise library</h1>
           <p>{membership.organization.name}</p>
         </div>

@@ -59,6 +59,23 @@ export interface CreateOrganizationInput {
   slug: string;
 }
 
+export interface AssignMembershipInput {
+  email: string;
+  role: 'OWNER' | 'CLINIC_ADMIN';
+}
+
+export type PlatformMembershipRole =
+  | 'OWNER'
+  | 'CLINIC_ADMIN'
+  | 'PHYSIOTHERAPIST'
+  | 'ASSISTANT'
+  | 'PATIENT';
+
+export type PlatformMembershipStatus =
+  | 'ACTIVE'
+  | 'INVITED'
+  | 'SUSPENDED';
+
 async function platformRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -138,18 +155,57 @@ export const platformApi = {
     );
   },
 
-  updateOrganizationStatus(
-    id: string,
-    status: 'ACTIVE' | 'SUSPENDED',
-  ) {
-    return platformRequest<PlatformOrganization>(
-      `/platform/organizations/${encodeURIComponent(id)}/status`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status }),
-      },
-    );
-  },
+    assignMembership(
+      organizationId: string,
+      data: AssignMembershipInput,
+    ) {
+      return platformRequest(
+        `/platform/organizations/${encodeURIComponent(organizationId)}/memberships`,
+        {
+          method: 'POST',
+          body: JSON.stringify(data),
+        },
+      );
+    },
+
+    updateMembershipRole(
+      id: string,
+      role: PlatformMembershipRole,
+    ) {
+      return platformRequest(
+        `/platform/memberships/${encodeURIComponent(id)}/role`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ role }),
+        },
+      );
+    },
+
+    updateMembershipStatus(
+      id: string,
+      status: 'ACTIVE' | 'SUSPENDED',
+    ) {
+      return platformRequest(
+        `/platform/memberships/${encodeURIComponent(id)}/status`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        },
+      );
+    },
+
+    updateOrganizationStatus(
+      id: string,
+      status: 'ACTIVE' | 'SUSPENDED',
+    ) {
+      return platformRequest<PlatformOrganization>(
+        `/platform/organizations/${encodeURIComponent(id)}/status`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        },
+      );
+    },
 
   // Users
   getUsers(page = 1, limit = 20, search = '') {

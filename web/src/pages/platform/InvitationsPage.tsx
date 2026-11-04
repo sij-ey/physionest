@@ -105,7 +105,7 @@ export default function InvitationsPage() {
       <div className="platform-page-heading">
         <div>
           <h1>Staff Invitations</h1>
-          <p>Monitor staff invitations issued by OrthoFlex organizations.</p>
+          <p>Monitor staff invitations issued by Physionest organizations.</p>
         </div>
       </div>
 

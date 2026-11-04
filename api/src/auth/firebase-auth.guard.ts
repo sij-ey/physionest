@@ -5,13 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  applicationDefault,
-  getApp,
-  getApps,
-  initializeApp,
-} from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
+import { FirebaseAdminService } from './firebase-admin.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -19,6 +13,7 @@ export class FirebaseAuthGuard implements CanActivate {
   constructor(
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
+    private readonly firebaseAdmin: FirebaseAdminService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -38,21 +33,11 @@ export class FirebaseAuthGuard implements CanActivate {
       throw new UnauthorizedException('Missing bearer token');
     }
 
-    const projectId = this.config.get<string>('FIREBASE_PROJECT_ID');
-
-    if (!projectId) {
-      throw new Error('FIREBASE_PROJECT_ID is not configured');
-    }
-
     try {
-      const app = getApps().length
-        ? getApp()
-        : initializeApp({
-            credential: applicationDefault(),
-            projectId,
-          });
-
-      const decoded = await getAuth(app).verifyIdToken(token, true);
+      const decoded = await this.firebaseAdmin.auth.verifyIdToken(
+        token,
+        true,
+      );
 
       const user = await this.prisma.user.upsert({
         where: { firebaseUid: decoded.uid },

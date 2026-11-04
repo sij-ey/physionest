@@ -102,7 +102,7 @@ export default function AuditLogsPage() {
       <div className="platform-page-heading">
         <div>
           <h1>Audit Logs</h1>
-          <p>Review administrative actions across OrthoFlex.</p>
+          <p>Review administrative actions across Physionest.</p>
         </div>
       </div>
 

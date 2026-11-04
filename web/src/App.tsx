@@ -26,6 +26,7 @@ import UsersPage from './pages/platform/UsersPage';
 import MembershipsPage from './pages/platform/MembershipsPage';
 import InvitationsPage from './pages/platform/InvitationsPage';
 import AuditLogsPage from './pages/platform/AuditLogsPage';
+import ProgramsPage from './pages/ProgramsPage';
 
 export default function App() {
   return (
@@ -99,6 +100,11 @@ export default function App() {
             <Route
               path="/organizations/:organizationId/exercises"
               element={<ExerciseLibraryPage />}
+            />
+
+            <Route
+              path="/organizations/:organizationId/programs"
+              element={<ProgramsPage />}
             />
           </Route>
 

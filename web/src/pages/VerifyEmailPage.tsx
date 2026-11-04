@@ -37,7 +37,7 @@ export default function VerifyEmailPage() {
 
       if (verified) {
         setMessage(
-          'Your email is verified. You can now continue to OrthoFlex.',
+          'Your email is verified. You can now continue to Physionest.',
         );
       } else {
         setError(
@@ -57,7 +57,7 @@ export default function VerifyEmailPage() {
         <h1>Verify your email</h1>
         <p>
           Check your inbox and follow the verification link before
-          accessing protected OrthoFlex features.
+          accessing protected Physionest features.
         </p>
 
         <button onClick={resend} disabled={loading}>

@@ -55,7 +55,7 @@ export default function DashboardPage() {
     <main className="dashboard">
       <header className="dashboard-header">
         <div>
-          <p className="dashboard-eyebrow">OrthoFlex</p>
+          <p className="dashboard-eyebrow">Physionest</p>
 
           <h1>
             Welcome
@@ -65,7 +65,7 @@ export default function DashboardPage() {
           </h1>
 
           <p>
-            Signed in as {appUser.email ?? 'your OrthoFlex account'}.
+            Signed in as {appUser.email ?? 'your Physionest account'}.
           </p>
         </div>
 

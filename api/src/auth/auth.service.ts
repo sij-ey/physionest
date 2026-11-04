@@ -44,13 +44,13 @@ export class AuthService {
 
     return {
       organizations: memberships.map((membership) => ({
-        id: membership.organization.id,
-        name: membership.organization.name,
-        slug: membership.organization.slug,
-        membership: {
-          id: membership.id,
-          role: membership.role,
-          status: membership.status,
+        membershipId: membership.id,
+        role: membership.role,
+        status: membership.status,
+        organization: {
+          id: membership.organization.id,
+          name: membership.organization.name,
+          slug: membership.organization.slug,
         },
       })),
     };

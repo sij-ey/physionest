@@ -40,7 +40,7 @@ export default function PlatformOverviewPage() {
       <div className="platform-page-heading">
         <div>
           <h1>Platform Overview</h1>
-          <p>Monitor organizations and accounts across OrthoFlex.</p>
+          <p>Monitor organizations and accounts across Physionest.</p>
         </div>
       </div>
 

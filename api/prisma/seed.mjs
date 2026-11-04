@@ -74,7 +74,7 @@ const exercises = [
 ];
 
 async function main() {
-  console.log('Starting OrthoFlex demo seed...');
+  console.log('Starting Physionest demo seed...');
 
   // 1. Create the organization.
   // Your current schema does not have a separate Clinic model.

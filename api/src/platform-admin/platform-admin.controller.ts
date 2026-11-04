@@ -28,6 +28,9 @@ import { PlatformAuditQueryService } from './platform-audit-query.service.js';
 import { AuditLogQueryDto } from './dto/audit-log-query.dto.js';
 import { MembershipQueryDto } from './dto/membership-query.dto.js';
 import { InvitationQueryDto } from './dto/invitation-query.dto.js';
+import { AssignMembershipDto } from './dto/assign-membership.dto.js';
+import { UpdateMembershipRoleDto } from './dto/update-membership-role.dto.js';
+import { UpdateMembershipStatusDto } from './dto/update-membership-status.dto.js';
 
 interface AuthenticatedRequest extends Request {
   appUser: {
@@ -79,6 +82,50 @@ export class PlatformAdminController {
   @Get('memberships')
   getMemberships(@Query() query: MembershipQueryDto) {
     return this.platformAdminService.getMemberships(query);
+  }
+
+    @Patch('memberships/:id/role')
+    @ApiOperation({ summary: 'Change a clinic membership role' })
+    updateMembershipRole(
+      @Param('id') id: string,
+      @Req() request: AuthenticatedRequest,
+      @Body() dto: UpdateMembershipRoleDto,
+    ) {
+      return this.platformAdminService.updateMembershipRole(
+        request.appUser.id,
+        id,
+        dto,
+      );
+    }
+
+    @Patch('memberships/:id/status')
+    @ApiOperation({ summary: 'Suspend or reactivate a clinic membership' })
+    updateMembershipStatus(
+      @Param('id') id: string,
+      @Req() request: AuthenticatedRequest,
+      @Body() dto: UpdateMembershipStatusDto,
+    ) {
+      return this.platformAdminService.updateMembershipStatus(
+        request.appUser.id,
+        id,
+        dto,
+      );
+    }
+
+  @Post('organizations/:id/memberships')
+  @ApiOperation({
+    summary: 'Assign an existing user to an organization',
+  })
+  assignMembership(
+    @Param('id') organizationId: string,
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: AssignMembershipDto,
+  ) {
+    return this.platformAdminService.assignMembership(
+      request.appUser.id,
+      organizationId,
+      dto,
+    );
   }
 
   @Patch('organizations/:id/status')

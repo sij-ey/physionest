@@ -161,7 +161,7 @@ export default function OrganizationsPage() {
         <div>
           <h1>Organizations</h1>
           <p>
-            Create and manage clinics registered on OrthoFlex.
+            Create and manage clinics registered on Physionest.
           </p>
         </div>
       </div>
@@ -192,7 +192,7 @@ export default function OrganizationsPage() {
                 setName(event.target.value);
                 setSlug(generateSlug(event.target.value));
               }}
-              placeholder="e.g. OrthoFlex Kisumu Clinic"
+              placeholder="e.g. Physionest Kisumu Clinic"
               maxLength={120}
               required
             />
@@ -203,7 +203,7 @@ export default function OrganizationsPage() {
             <input
               value={slug}
               onChange={event => setSlug(event.target.value)}
-              placeholder="orthoflex-kisumu"
+              placeholder="Physionest-kisumu"
               maxLength={60}
               required
             />

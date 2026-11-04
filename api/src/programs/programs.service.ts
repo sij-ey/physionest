@@ -27,6 +27,89 @@ const CLINICAL_ROLES: OrganizationRole[] = [
 export class ProgramsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async list(
+    organizationId: string,
+    role: OrganizationRole,
+  ) {
+    this.assertRole(role, CLINICAL_ROLES);
+
+    return this.prisma.exerciseProgram.findMany({
+      where: {
+        organizationId,
+        status: ProgramStatus.ACTIVE,
+      },
+      orderBy: {
+        updatedAt: 'desc',
+      },
+      include: {
+        createdBy: {
+          select: {
+            id: true,
+            displayName: true,
+          },
+        },
+        versions: {
+          orderBy: {
+            version: 'desc',
+          },
+          take: 1,
+          select: {
+            id: true,
+            version: true,
+            publishedAt: true,
+            _count: {
+              select: {
+                items: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async get(
+    organizationId: string,
+    programId: string,
+    role: OrganizationRole,
+  ) {
+    this.assertRole(role, CLINICAL_ROLES);
+
+    const program = await this.prisma.exerciseProgram.findFirst({
+      where: {
+        id: programId,
+        organizationId,
+        status: ProgramStatus.ACTIVE,
+      },
+      include: {
+        createdBy: {
+          select: {
+            id: true,
+            displayName: true,
+          },
+        },
+        versions: {
+          orderBy: {
+            version: 'desc',
+          },
+          include: {
+            items: {
+              orderBy: {
+                sortOrder: 'asc',
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!program) {
+      throw new NotFoundException('Program not found');
+    }
+
+    return program;
+  }
+  
   async create(
     organizationId: string,
     userId: string,
@@ -114,6 +197,7 @@ export class ProgramsService {
   async publish(
     organizationId: string,
     programId: string,
+    userId: string,
     role: OrganizationRole,
   ) {
     this.assertRole(role, CLINICAL_ROLES);
@@ -138,6 +222,15 @@ export class ProgramsService {
         throw new NotFoundException('Program not found');
       }
 
+      if (
+        role === OrganizationRole.PHYSIOTHERAPIST &&
+        program.createdByUserId !== userId
+      ) {
+        throw new ForbiddenException(
+          'You can only publish programs you created',
+        );
+      }
+
       const version = program.versions[0];
 
       if (version.publishedAt) {
@@ -152,16 +245,18 @@ export class ProgramsService {
         );
       }
 
+      const publishedAt = new Date();
+
       await tx.programVersion.update({
         where: { id: version.id },
-        data: { publishedAt: new Date() },
+        data: { publishedAt },
       });
 
       return {
         programId: program.id,
         versionId: version.id,
         version: version.version,
-        publishedAt: new Date(),
+        publishedAt,
       };
     });
   }
@@ -399,115 +494,129 @@ export class ProgramsService {
   async saveDraft(
     organizationId: string,
     programId: string,
+    userId: string,
     role: OrganizationRole,
     dto: CreateProgramDto,
-    ) {
+  ) {
     this.assertRole(role, CLINICAL_ROLES);
 
-    const exerciseIds = [
+    return this.prisma.$transaction(async (tx) => {
+      const program = await tx.exerciseProgram.findFirst({
+        where: {
+          id: programId,
+          organizationId,
+          status: ProgramStatus.ACTIVE,
+        },
+        include: {
+          versions: {
+            orderBy: { version: 'desc' },
+            take: 1,
+          },
+        },
+      });
+
+      if (!program || !program.versions.length) {
+        throw new NotFoundException('Program not found');
+      }
+
+      // Physiotherapists can only edit programs they created.
+      // Owners and clinic administrators can manage programs
+      // across their organization.
+      if (
+        role === OrganizationRole.PHYSIOTHERAPIST &&
+        program.createdByUserId !== userId
+      ) {
+        throw new ForbiddenException(
+          'You can only edit programs you created',
+        );
+      }
+
+      const exerciseIds = [
         ...new Set(
-        dto.items
+          dto.items
             .map((item) => item.exerciseId)
             .filter((id): id is string => Boolean(id)),
         ),
-    ];
+      ];
 
-    if (exerciseIds.length) {
-        const exercises = await this.prisma.exercise.findMany({
-        where: {
+      if (exerciseIds.length) {
+        const exercises = await tx.exercise.findMany({
+          where: {
             id: { in: exerciseIds },
             organizationId,
             status: 'ACTIVE',
-        },
-        select: { id: true },
+          },
+          select: { id: true },
         });
 
         if (exercises.length !== exerciseIds.length) {
-        throw new BadRequestException(
+          throw new BadRequestException(
             'One or more exercises do not belong to this organization or are inactive',
-        );
+          );
         }
-    }
+      }
 
-    return this.prisma.$transaction(async (tx) => {
-        const program = await tx.exerciseProgram.findFirst({
-        where: {
-            id: programId,
-            organizationId,
-            status: ProgramStatus.ACTIVE,
-        },
-        include: {
-            versions: {
-            orderBy: { version: 'desc' },
-            take: 1,
-            },
-        },
-        });
+      const latest = program.versions[0];
+      let targetVersionId = latest.id;
 
-        if (!program || !program.versions.length) {
-        throw new NotFoundException('Program not found');
-        }
-
-        const latest = program.versions[0];
-        let targetVersionId = latest.id;
-
-        if (latest.publishedAt) {
+      if (latest.publishedAt) {
         const nextVersion = await tx.programVersion.create({
-            data: {
+          data: {
             programId,
             version: latest.version + 1,
-            },
+          },
         });
 
         targetVersionId = nextVersion.id;
-        }
+      }
 
-        await tx.exerciseProgram.update({
+      await tx.exerciseProgram.update({
         where: { id: programId },
         data: {
-            title: dto.title.trim(),
-            description: dto.description?.trim() || null,
+          title: dto.title.trim(),
+          description: dto.description?.trim() || null,
         },
-        });
+      });
 
-        // This only deletes items from an unpublished draft.
-        // Published versions are never modified.
-        await tx.programItem.deleteMany({
+      // Only the unpublished draft version is modified.
+      // Previously published versions remain unchanged.
+      await tx.programItem.deleteMany({
         where: { programVersionId: targetVersionId },
-        });
+      });
 
-        await tx.programItem.createMany({
+      await tx.programItem.createMany({
         data: dto.items.map((item, index) => ({
-            programVersionId: targetVersionId,
-            exerciseId: item.exerciseId || null,
-            exerciseTitle: item.exerciseTitle.trim(),
-            exerciseInstructions: item.exerciseInstructions.trim(),
-            sets: item.sets,
-            repetitions: item.repetitions,
-            holdSeconds: item.holdSeconds,
-            frequency: item.frequency?.trim(),
-            notes: item.notes?.trim(),
-            sortOrder: item.sortOrder ?? index,
+          programVersionId: targetVersionId,
+          exerciseId: item.exerciseId || null,
+          exerciseTitle: item.exerciseTitle.trim(),
+          exerciseInstructions: item.exerciseInstructions.trim(),
+          sets: item.sets,
+          repetitions: item.repetitions,
+          holdSeconds: item.holdSeconds,
+          frequency: item.frequency?.trim(),
+          notes: item.notes?.trim(),
+          sortOrder: item.sortOrder ?? index,
         })),
-        });
+      });
 
-        return tx.exerciseProgram.findFirstOrThrow({
+      return tx.exerciseProgram.findFirstOrThrow({
         where: {
-            id: programId,
-            organizationId,
+          id: programId,
+          organizationId,
         },
         include: {
-            versions: {
+          versions: {
             where: { id: targetVersionId },
             include: {
-                items: { orderBy: { sortOrder: 'asc' } },
+              items: {
+                orderBy: { sortOrder: 'asc' },
+              },
             },
-            },
+          },
         },
-        });
+      });
     });
-    }
-
+  }
   private assertRole(
     role: OrganizationRole,
     allowedRoles: OrganizationRole[],

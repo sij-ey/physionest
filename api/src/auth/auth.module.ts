@@ -6,6 +6,7 @@ import { AuthService } from './auth.service.js';
 import { FirebaseAuthGuard } from './firebase-auth.guard.js';
 import { EmailVerifiedGuard } from './email-verified.guard.js';
 import { PlatformAdminGuard } from './platform-admin.guard.js';
+import { FirebaseAdminService } from './firebase-admin.service.js';
 
 @Module({
   imports: [PrismaModule],
@@ -15,7 +16,8 @@ import { PlatformAdminGuard } from './platform-admin.guard.js';
     FirebaseAuthGuard,
     EmailVerifiedGuard,
     PlatformAdminGuard,
+    FirebaseAdminService,
   ],
-  exports: [AuthService, FirebaseAuthGuard, EmailVerifiedGuard, PlatformAdminGuard],
+  exports: [AuthService, FirebaseAuthGuard, EmailVerifiedGuard, PlatformAdminGuard, FirebaseAdminService,],
 })
 export class AuthModule {}

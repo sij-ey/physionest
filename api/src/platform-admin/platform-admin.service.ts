@@ -3,6 +3,8 @@ import {
   PlatformRole,
   OrganizationStatus,
   AuditEventType,
+  MembershipStatus,
+  OrganizationRole,
   Prisma,
 } from '@prisma/client';
 import {
@@ -19,6 +21,9 @@ import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { UpdateOrganizationStatusDto } from './dto/update-organization-status.dto.js';
 import { MembershipQueryDto } from './dto/membership-query.dto.js';
 import { InvitationQueryDto } from './dto/invitation-query.dto.js';
+import { AssignMembershipDto } from './dto/assign-membership.dto.js';
+import { UpdateMembershipRoleDto } from './dto/update-membership-role.dto.js';
+import { UpdateMembershipStatusDto } from './dto/update-membership-status.dto.js';
 
 @Injectable()
 export class PlatformAdminService {
@@ -428,6 +433,349 @@ async updatePlatformRole(
     });
   }
 
+  async assignMembership(
+    actorUserId: string,
+    organizationId: string,
+    dto: AssignMembershipDto,
+  ) {
+    const email = dto.email.trim().toLowerCase();
+    const role = dto.role;
+
+    return this.prisma.$transaction(async (tx) => {
+      // Confirm that the organization exists and is active.
+      const organization = await tx.organization.findUnique({
+        where: { id: organizationId },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          status: true,
+        },
+      });
+
+      if (!organization) {
+        throw new NotFoundException('Organization not found.');
+      }
+
+      if (organization.status !== OrganizationStatus.ACTIVE) {
+        throw new BadRequestException(
+          'You cannot assign members to a suspended organization.',
+        );
+      }
+
+      // Find an existing registered user by email.
+      const user = await tx.user.findFirst({
+        where: {
+          email: {
+            equals: email,
+            mode: 'insensitive',
+          },
+        },
+        select: {
+          id: true,
+          email: true,
+          displayName: true,
+          firebaseUid: true,
+          status: true,
+        },
+      });
+
+      if (!user) {
+        throw new NotFoundException(
+          'No registered user was found with this email. The user must register first.',
+        );
+      }
+
+      if (!user.firebaseUid) {
+        throw new BadRequestException(
+          'This user does not have a linked Firebase account.',
+        );
+      }
+
+      if (user.status !== AccountStatus.ACTIVE) {
+        throw new BadRequestException(
+          'This user account is not active.',
+        );
+      }
+
+      // Prevent duplicate memberships.
+      const existingMembership =
+        await tx.organizationMembership.findUnique({
+          where: {
+            userId_organizationId: {
+              userId: user.id,
+              organizationId,
+            },
+          },
+        });
+
+      if (existingMembership) {
+        throw new ConflictException(
+          `This user already has a ${existingMembership.status.toLowerCase()} membership in this organization. Review the existing membership instead of creating another one.`,
+        );
+      }
+
+      // Create the active clinic membership.
+      const membership = await tx.organizationMembership.create({
+        data: {
+          userId: user.id,
+          organizationId,
+          role,
+          status: MembershipStatus.ACTIVE,
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              displayName: true,
+              status: true,
+            },
+          },
+          organization: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      });
+
+      // Record the assignment in the same transaction.
+      await tx.auditEvent.create({
+        data: {
+          actorUserId,
+          targetType: 'OrganizationMembership',
+          targetId: membership.id,
+          eventType: AuditEventType.MEMBERSHIP_CREATED,
+          details: {
+            email,
+            role,
+            status: MembershipStatus.ACTIVE,
+            organizationId,
+            organizationName: organization.name,
+            source: 'PLATFORM_ADMIN',
+          },
+        },
+      });
+
+      return membership;
+    });
+  }
+
+  async updateMembershipRole(
+    actorUserId: string,
+    membershipId: string,
+    dto: UpdateMembershipRoleDto,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const membership = await tx.organizationMembership.findUnique({
+        where: { id: membershipId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              displayName: true,
+              status: true,
+            },
+          },
+          organization: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      });
+
+      if (!membership) {
+        throw new NotFoundException('Membership not found.');
+      }
+
+      if (membership.userId === actorUserId) {
+        throw new ForbiddenException(
+          'You cannot change your own clinic membership role.',
+        );
+      }
+
+      if (membership.role === dto.role) {
+        return membership;
+      }
+
+      if (
+        membership.role === OrganizationRole.OWNER &&
+        membership.status === MembershipStatus.ACTIVE &&
+        dto.role !== OrganizationRole.OWNER
+      ) {
+        const activeOwners = await tx.organizationMembership.count({
+          where: {
+            organizationId: membership.organizationId,
+            role: OrganizationRole.OWNER,
+            status: MembershipStatus.ACTIVE,
+          },
+        });
+
+        if (activeOwners <= 1) {
+          throw new BadRequestException(
+            'The last active clinic owner cannot be demoted. Assign another owner first.',
+          );
+        }
+      }
+
+      const updated = await tx.organizationMembership.update({
+        where: { id: membershipId },
+        data: { role: dto.role },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              displayName: true,
+              status: true,
+            },
+          },
+          organization: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      });
+
+      await tx.auditEvent.create({
+        data: {
+          actorUserId,
+          targetType: 'OrganizationMembership',
+          targetId: membershipId,
+          eventType: AuditEventType.MEMBERSHIP_ROLE_CHANGED,
+          details: {
+            organizationId: membership.organizationId,
+            userId: membership.userId,
+            previous: membership.role,
+            current: dto.role,
+          },
+        },
+      });
+
+      return updated;
+    });
+  }
+
+  async updateMembershipStatus(
+    actorUserId: string,
+    membershipId: string,
+    dto: UpdateMembershipStatusDto,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const membership = await tx.organizationMembership.findUnique({
+        where: { id: membershipId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              displayName: true,
+              status: true,
+            },
+          },
+          organization: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      });
+
+      if (!membership) {
+        throw new NotFoundException('Membership not found.');
+      }
+
+      if (membership.userId === actorUserId) {
+        throw new ForbiddenException(
+          'You cannot change your own clinic membership status.',
+        );
+      }
+
+      if (membership.status === dto.status) {
+        return membership;
+      }
+
+      if (
+        dto.status === MembershipStatus.ACTIVE &&
+        membership.user.status !== AccountStatus.ACTIVE
+      ) {
+        throw new BadRequestException(
+          'A suspended or deactivated user account cannot be reactivated as a clinic member.',
+        );
+      }
+
+      if (
+        membership.role === OrganizationRole.OWNER &&
+        membership.status === MembershipStatus.ACTIVE &&
+        dto.status === MembershipStatus.SUSPENDED
+      ) {
+        const activeOwners = await tx.organizationMembership.count({
+          where: {
+            organizationId: membership.organizationId,
+            role: OrganizationRole.OWNER,
+            status: MembershipStatus.ACTIVE,
+          },
+        });
+
+        if (activeOwners <= 1) {
+          throw new BadRequestException(
+            'The last active clinic owner cannot be suspended. Assign another owner first.',
+          );
+        }
+      }
+
+      const updated = await tx.organizationMembership.update({
+        where: { id: membershipId },
+        data: { status: dto.status },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              displayName: true,
+              status: true,
+            },
+          },
+          organization: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      });
+
+      await tx.auditEvent.create({
+        data: {
+          actorUserId,
+          targetType: 'OrganizationMembership',
+          targetId: membershipId,
+          eventType: AuditEventType.MEMBERSHIP_STATUS_CHANGED,
+          details: {
+            organizationId: membership.organizationId,
+            userId: membership.userId,
+            previous: membership.status,
+            current: dto.status,
+          },
+        },
+      });
+
+      return updated;
+    });
+  }
 
   async getMemberships(query: MembershipQueryDto) {
     const { page, limit, skip } = this.pagination(query);

@@ -6,7 +6,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (loading) {
-    return <main className="page-loading">Loading your OrthoFlex account…</main>;
+    return <main className="page-loading">Loading your Physionest account…</main>;
   }
 
   if (!firebaseUser) {

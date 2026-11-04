@@ -76,7 +76,7 @@ export default function AuthPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <h1>OrthoFlex</h1>
+        <h1>Physionest</h1>
         <p>Your physiotherapy care platform</p>
 
         <div className="auth-tabs">
