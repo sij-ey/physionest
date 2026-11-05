@@ -1,7 +1,8 @@
-
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import {
   CareRelationshipStatus,
@@ -102,6 +103,146 @@ export class PatientsService {
         { lastName: 'asc' },
         { firstName: 'asc' },
       ],
+    });
+  }
+
+  async listAssignableTherapists(organizationId: string) {
+    const memberships =
+      await this.prisma.organizationMembership.findMany({
+        where: {
+          organizationId,
+          role: OrganizationRole.PHYSIOTHERAPIST,
+          status: 'ACTIVE',
+          user: {
+            status: 'ACTIVE',
+          },
+        },
+        select: {
+          user: {
+            select: {
+              id: true,
+              displayName: true,
+              email: true,
+            },
+          },
+        },
+        orderBy: {
+          user: {
+            displayName: 'asc',
+          },
+        },
+      });
+
+    return memberships.map((membership) => membership.user);
+  }
+
+  async assignPatient(
+    organizationId: string,
+    patientId: string,
+    actorRole: OrganizationRole,
+    dto: { therapistUserId: string },
+  ) {
+    if (
+      actorRole !== OrganizationRole.OWNER &&
+      actorRole !== OrganizationRole.CLINIC_ADMIN
+    ) {
+      throw new ForbiddenException(
+        'Only clinic owners and administrators can assign patients',
+      );
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const patient = await tx.patient.findFirst({
+        where: {
+          id: patientId,
+          organizationId,
+        },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+        },
+      });
+
+      if (!patient) {
+        throw new NotFoundException(
+          'Patient was not found in this clinic',
+        );
+      }
+
+      const therapistMembership =
+        await tx.organizationMembership.findFirst({
+          where: {
+            organizationId,
+            userId: dto.therapistUserId,
+            role: OrganizationRole.PHYSIOTHERAPIST,
+            status: 'ACTIVE',
+            user: {
+              status: 'ACTIVE',
+            },
+          },
+          select: {
+            user: {
+              select: {
+                id: true,
+                displayName: true,
+                email: true,
+              },
+            },
+          },
+        });
+
+      if (!therapistMembership) {
+        throw new BadRequestException(
+          'The selected user is not an active physiotherapist in this clinic',
+        );
+      }
+
+      const existingRelationship =
+        await tx.careRelationship.findFirst({
+          where: {
+            organizationId,
+            patientId,
+            therapistUserId: dto.therapistUserId,
+          },
+        });
+
+      let relationship;
+
+      if (existingRelationship) {
+        if (
+          existingRelationship.status ===
+          CareRelationshipStatus.ACTIVE
+        ) {
+          throw new BadRequestException(
+            'This patient is already assigned to the selected physiotherapist',
+          );
+        }
+
+        relationship = await tx.careRelationship.update({
+          where: {
+            id: existingRelationship.id,
+          },
+          data: {
+            status: CareRelationshipStatus.ACTIVE,
+          },
+        });
+      } else {
+        relationship = await tx.careRelationship.create({
+          data: {
+            organizationId,
+            patientId,
+            therapistUserId: dto.therapistUserId,
+            status: CareRelationshipStatus.ACTIVE,
+          },
+        });
+      }
+
+      return {
+        relationship,
+        patient,
+        therapist: therapistMembership.user,
+      };
     });
   }
 }

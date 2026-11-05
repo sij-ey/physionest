@@ -1,13 +1,10 @@
 import { OrganizationRole } from '@prisma/client';
-import { IsEmail, IsIn } from 'class-validator';
+import { IsEmail, IsEnum } from 'class-validator';
 
 export class AssignMembershipDto {
   @IsEmail()
   email!: string;
 
-  @IsIn([
-    OrganizationRole.OWNER,
-    OrganizationRole.CLINIC_ADMIN,
-  ])
+  @IsEnum(OrganizationRole)
   role!: OrganizationRole;
 }

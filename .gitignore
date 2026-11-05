@@ -68,6 +68,7 @@ ui-debug.log
 # PostgreSQL database files and dumps
 # =====================================
 *.sql
+!api/prisma/migrations/**/*.sql
 *.sql.gz
 *.dump
 *.backup

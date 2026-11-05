@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -25,6 +24,7 @@ import {
 import { CreatePatientDto } from './dto/create-patient.dto.js';
 import { PatientsService } from './patients.service.js';
 import { EmailVerifiedGuard } from '../auth/email-verified.guard.js';
+import { AssignPatientDto } from './dto/assign-patient.dto.js';
 
 interface PatientRequest {
   appUser: {
@@ -86,5 +86,48 @@ export class PatientsController {
     );
 
     return { patients };
+  }
+
+  @Get('therapists')
+  @RequireOrganizationRoles(
+    OrganizationRole.OWNER,
+    OrganizationRole.CLINIC_ADMIN,
+  )
+  @ApiOperation({
+    summary: 'List active physiotherapists in a clinic',
+  })
+  async listTherapists(
+    @Param('organizationId') organizationId: string,
+  ) {
+    const therapists =
+      await this.patientsService.listAssignableTherapists(
+        organizationId,
+      );
+
+    return { therapists };
+  }
+
+  @Post(':patientId/assignments')
+  @RequireOrganizationRoles(
+    OrganizationRole.OWNER,
+    OrganizationRole.CLINIC_ADMIN,
+  )
+  @ApiOperation({
+    summary: 'Assign a patient to a physiotherapist',
+  })
+  async assignPatient(
+    @Param('organizationId') organizationId: string,
+    @Param('patientId') patientId: string,
+    @Body() dto: AssignPatientDto,
+    @Req() request: PatientRequest,
+  ) {
+    const result = await this.patientsService.assignPatient(
+      organizationId,
+      patientId,
+      request.organizationMembership.role,
+      dto,
+    );
+
+    return result;
   }
 }

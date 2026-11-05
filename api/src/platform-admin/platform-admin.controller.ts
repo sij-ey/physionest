@@ -31,6 +31,7 @@ import { InvitationQueryDto } from './dto/invitation-query.dto.js';
 import { AssignMembershipDto } from './dto/assign-membership.dto.js';
 import { UpdateMembershipRoleDto } from './dto/update-membership-role.dto.js';
 import { UpdateMembershipStatusDto } from './dto/update-membership-status.dto.js';
+import { CreatePlatformUserDto } from './dto/create-platform-user.dto.js';
 
 interface AuthenticatedRequest extends Request {
   appUser: {
@@ -191,5 +192,19 @@ export class PlatformAdminController {
   @Get('invitations')
   getInvitations(@Query() query: InvitationQueryDto) {
     return this.platformAdminService.getInvitations(query);
+  }
+
+  @Post('users')
+  @ApiOperation({
+    summary: 'Create a user and assign them to an organization',
+  })
+  createPlatformUser(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: CreatePlatformUserDto,
+  ) {
+    return this.platformAdminService.createPlatformUser(
+      request.appUser.id,
+      dto,
+    );
   }
 }

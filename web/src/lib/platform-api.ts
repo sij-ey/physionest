@@ -61,7 +61,15 @@ export interface CreateOrganizationInput {
 
 export interface AssignMembershipInput {
   email: string;
-  role: 'OWNER' | 'CLINIC_ADMIN';
+  role: PlatformMembershipRole;
+}
+
+export interface CreatePlatformUserInput {
+  email: string;
+  displayName: string;
+  password: string;
+  organizationId: string;
+  role: PlatformMembershipRole;
 }
 
 export type PlatformMembershipRole =
@@ -205,6 +213,23 @@ export const platformApi = {
           body: JSON.stringify({ status }),
         },
       );
+    },
+
+      // Create a Firebase account and assign it to a clinic.
+    createPlatformUser(data: CreatePlatformUserInput) {
+      return platformRequest<{
+        user: PlatformUser;
+        membership: {
+          id: string;
+          userId: string;
+          organizationId: string;
+          role: PlatformMembershipRole;
+          status: PlatformMembershipStatus;
+        };
+      }>('/platform/users', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
     },
 
   // Users

@@ -152,3 +152,117 @@
   overflow-wrap: anywhere;
   font-size: 11px;
 }
+
+
+/* Create clinic user form */
+
+.platform-create-user-heading {
+  margin-bottom: 22px;
+}
+
+.platform-create-user-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.platform-create-user-heading p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 7px 0 0;
+}
+
+.platform-create-user-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.platform-user-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.platform-user-form-field label {
+  color: #344054;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.platform-user-form-field input,
+.platform-user-form-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  background: white;
+  color: #263244;
+  font: inherit;
+  font-size: 13px;
+}
+
+.platform-user-form-field input:focus,
+.platform-user-form-field select:focus {
+  outline: 2px solid #c9dcff;
+  border-color: #3975c6;
+}
+
+.platform-user-form-field small {
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.platform-user-form-field .platform-form-error {
+  color: #b42318;
+}
+
+.platform-create-user-actions {
+  display: flex;
+  align-items: end;
+}
+
+.platform-create-user-actions button {
+  min-height: 43px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #285ca0;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.platform-create-user-actions button:hover:not(:disabled) {
+  background: #1f4d87;
+}
+
+.platform-create-user-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.platform-create-user-note {
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f5f7fa;
+  color: #526176;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .platform-create-user-form {
+    grid-template-columns: 1fr;
+  }
+
+  .platform-create-user-actions button {
+    width: 100%;
+  }
+}

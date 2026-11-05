@@ -9,11 +9,16 @@ import {
 } from '@prisma/client';
 import {
   Injectable,
+  Logger,
   NotFoundException,
   ConflictException,
   BadRequestException,
   ForbiddenException,
+  InternalServerErrorException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { FirebaseAdminService } from '../auth/firebase-admin.service.js';
+import { CreatePlatformUserDto } from './dto/create-platform-user.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PaginationQueryDto } from './dto/pagination-query.dto.js';
 import { PlatformAdminAuditService } from './platform-admin-audit.service.js';
@@ -27,10 +32,14 @@ import { UpdateMembershipStatusDto } from './dto/update-membership-status.dto.js
 
 @Injectable()
 export class PlatformAdminService {
+  private readonly logger = new Logger(PlatformAdminService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: PlatformAdminAuditService,
-) {}
+    private readonly firebaseAdmin: FirebaseAdminService,
+    private readonly config: ConfigService,
+  ) {}
 
   private pagination(query: PaginationQueryDto) {
     const page = Math.max(1, Number(query.page) || 1);
@@ -90,6 +99,209 @@ export class PlatformAdminService {
         return organization;
     });
    }
+
+   async createPlatformUser(
+    actorUserId: string,
+    dto: CreatePlatformUserDto,
+  ) {
+    const email = dto.email.trim().toLowerCase();
+    const displayName = dto.displayName.trim();
+
+    if (!displayName) {
+      throw new BadRequestException('Display name is required.');
+    }
+
+    // Check for an existing application account.
+    const existingUser = await this.prisma.user.findFirst({
+      where: {
+        email: {
+          equals: email,
+          mode: 'insensitive',
+        },
+      },
+      select: { id: true },
+    });
+
+    if (existingUser) {
+      throw new ConflictException(
+        'An application account already exists with this email.',
+      );
+    }
+
+    // Confirm that the selected clinic exists and is active.
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: dto.organizationId },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+      },
+    });
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found.');
+    }
+
+    if (organization.status !== OrganizationStatus.ACTIVE) {
+      throw new BadRequestException(
+        'Users cannot be assigned to a suspended organization.',
+      );
+    }
+
+    // Email verification bypass is permitted only when explicitly
+    // enabled outside production.
+    const emailVerified =
+      this.config.get<string>('NODE_ENV') !== 'production' &&
+      this.config.get<string>(
+        'PLATFORM_PROVISION_TEST_USERS_VERIFIED',
+      ) === 'true';
+
+    // Create the Firebase account first.
+    let firebaseUser;
+
+    try {
+      firebaseUser = await this.firebaseAdmin.auth.createUser({
+        email,
+        password: dto.password,
+        displayName,
+        emailVerified,
+        disabled: false,
+      });
+    } catch (error) {
+      const firebaseError = error as { code?: string };
+
+      if (firebaseError.code === 'auth/email-already-exists') {
+        throw new ConflictException(
+          'A Firebase account already exists with this email.',
+        );
+      }
+
+      if (
+        firebaseError.code === 'auth/invalid-password' ||
+        firebaseError.code === 'auth/invalid-email'
+      ) {
+        throw new BadRequestException(
+          'Firebase rejected the supplied account details.',
+        );
+      }
+
+      this.logger.error('Firebase user provisioning failed.');
+      throw new InternalServerErrorException(
+        'Unable to create the Firebase account.',
+      );
+    }
+
+    try {
+      // Create the application user, clinic membership and audit
+      // records together in one database transaction.
+      return await this.prisma.$transaction(async (tx) => {
+        const currentOrganization = await tx.organization.findUnique({
+          where: { id: dto.organizationId },
+          select: { id: true, status: true },
+        });
+
+        if (
+          !currentOrganization ||
+          currentOrganization.status !== OrganizationStatus.ACTIVE
+        ) {
+          throw new BadRequestException(
+            'The selected organization is no longer active.',
+          );
+        }
+
+        const user = await tx.user.create({
+          data: {
+            firebaseUid: firebaseUser.uid,
+            email,
+            displayName,
+            status: AccountStatus.ACTIVE,
+            platformRole: PlatformRole.USER,
+          },
+          select: {
+            id: true,
+            email: true,
+            displayName: true,
+            status: true,
+            platformRole: true,
+            createdAt: true,
+          },
+        });
+
+        const membership = await tx.organizationMembership.create({
+          data: {
+            userId: user.id,
+            organizationId: dto.organizationId,
+            role: dto.role,
+            status: MembershipStatus.ACTIVE,
+          },
+          include: {
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+              },
+            },
+          },
+        });
+
+        await tx.auditEvent.createMany({
+          data: [
+            {
+              actorUserId,
+              targetType: 'User',
+              targetId: user.id,
+              eventType: AuditEventType.USER_CREATED,
+              details: {
+                email,
+                displayName,
+                source: 'PLATFORM_ADMIN',
+              },
+            },
+            {
+              actorUserId,
+              targetType: 'OrganizationMembership',
+              targetId: membership.id,
+              eventType: AuditEventType.MEMBERSHIP_CREATED,
+              details: {
+                email,
+                role: dto.role,
+                organizationId: dto.organizationId,
+                organizationName: organization.name,
+                status: MembershipStatus.ACTIVE,
+                source: 'PLATFORM_ADMIN',
+              },
+            },
+          ],
+        });
+
+        return {
+          user,
+          membership,
+        };
+      });
+    } catch (error) {
+      // The Firebase account must not be left orphaned if the
+      // PostgreSQL transaction fails.
+      try {
+        await this.firebaseAdmin.auth.deleteUser(firebaseUser.uid);
+      } catch {
+        this.logger.error(
+          `Could not clean up Firebase account ${firebaseUser.uid} after database provisioning failed.`,
+        );
+      }
+
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') {
+          throw new ConflictException(
+            'An account with these details already exists.',
+          );
+        }
+      }
+
+      throw error;
+    }
+  }
 
   async getOverview() {
     const [

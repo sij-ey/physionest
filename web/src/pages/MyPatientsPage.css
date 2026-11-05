@@ -1,0 +1,251 @@
+
+.patients-page {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 56px;
+  color: #172033;
+}
+
+.patients-header,
+.patients-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.patients-header {
+  margin-bottom: 30px;
+}
+
+.patients-header h1 {
+  margin: 4px 0 8px;
+  font-size: 2rem;
+}
+
+.patients-header p,
+.patients-section-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.patients-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.patients-back-link {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.patient-form-section,
+.patient-list-section {
+  margin-bottom: 28px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.patients-section-heading {
+  margin-bottom: 20px;
+}
+
+.patients-section-heading h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.patient-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+.patient-form label {
+  display: grid;
+  gap: 7px;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.patient-form input,
+.patient-search,
+.patient-assignment-control select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  color: #172033;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.patient-form button,
+.patient-assignment-control button {
+  padding: 11px 16px;
+  color: #fff;
+  background: #2563eb;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.patient-form button:disabled,
+.patient-assignment-control button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.patient-search {
+  max-width: 280px;
+}
+
+.patients-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.patients-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.patients-table th,
+.patients-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.patients-table th {
+  color: #64748b;
+  background: #f8fafc;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.patient-assignment-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 260px;
+}
+
+.patient-assignment-control button {
+  white-space: nowrap;
+}
+
+.patients-empty {
+  padding: 36px 16px;
+  text-align: center;
+  color: #64748b;
+}
+
+.patients-empty h3 {
+  margin: 0 0 8px;
+  color: #172033;
+}
+
+.patients-message {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.patients-error {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.patients-success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+@media (max-width: 800px) {
+  .patient-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .patients-header,
+  .patients-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .patient-search {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .patients-page {
+    width: min(100% - 20px, 1200px);
+    padding-top: 20px;
+  }
+
+  .patient-form-section,
+  .patient-list-section {
+    padding: 16px;
+  }
+
+  .patient-form {
+    grid-template-columns: 1fr;
+  }
+
+  .patients-header h1 {
+    font-size: 1.6rem;
+  }
+}
+
+.patient-clinical-link {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.patient-clinical-link:hover {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.patient-clinical-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.patient-clinical-link {
+  display: inline-block;
+  padding: 7px 10px;
+  color: #2459a6;
+  background: #eff6ff;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.patient-clinical-link:hover {
+  background: #dbeafe;
+}

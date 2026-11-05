@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom';
 
 interface RoleDashboardProps {
@@ -57,6 +56,7 @@ const roleContent: Record<
       {
         title: 'Patient care',
         description: 'Manage patients assigned to your care.',
+        path: 'patients',
       },
       {
         title: 'Exercise library',
@@ -66,6 +66,7 @@ const roleContent: Record<
       {
         title: 'Exercise programs',
         description: 'Prepare and assign patient exercise programs.',
+        path: 'programs',
       },
     ],
   },
@@ -130,10 +131,14 @@ export default function RoleDashboard({
             action.path === 'staff-invitations' && organizationId
               ? `/organizations/${organizationId}/staff-invitations`
               : action.path === 'exercises' && organizationId
-               ? `/organizations/${organizationId}/exercises`
-                : action.path?.startsWith('/')
-                 ? action.path
-                 : undefined;
+                ? `/organizations/${organizationId}/exercises`
+                : action.path === 'patients' && organizationId
+                  ? `/organizations/${organizationId}/patients`
+                  : action.path === 'programs' && organizationId
+                    ? `/organizations/${organizationId}/programs`
+                    : action.path?.startsWith('/')
+                      ? action.path
+                      : undefined;
 
           return (
             <article className="dashboard-action" key={action.title}>

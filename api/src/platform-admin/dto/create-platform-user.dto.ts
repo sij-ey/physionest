@@ -1,11 +1,14 @@
 import {
   IsEmail,
+  IsEnum,
   IsNotEmpty,
   IsString,
   Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
+
+import { OrganizationRole } from '@prisma/client';
 
 export class CreatePlatformUserDto {
   @IsEmail()
@@ -20,12 +23,16 @@ export class CreatePlatformUserDto {
   @IsString()
   @MinLength(12)
   @MaxLength(128)
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-    {
-      message:
-        'Password must contain at least one lowercase letter, one uppercase letter and one number.',
-    },
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/, {
+    message:
+      'Password must contain at least one lowercase letter, one uppercase letter and one number.',
+  })
   password!: string;
+
+  @IsString()
+  @MinLength(1)
+  organizationId!: string;
+
+  @IsEnum(OrganizationRole)
+  role!: OrganizationRole;
 }

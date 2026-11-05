@@ -59,6 +59,45 @@ enum CompletionStatus {
   SKIPPED
 }
 
+enum ClinicalAssessmentType {
+  INITIAL
+  FOLLOW_UP
+}
+
+enum MeasurementSide {
+  LEFT
+  RIGHT
+  NOT_APPLICABLE
+}
+
+enum MovementType {
+  ACTIVE
+  PASSIVE
+}
+
+enum TreatmentPlanStatus {
+  DRAFT
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  DISCONTINUED
+}
+
+enum TreatmentGoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ACHIEVED
+  NOT_ACHIEVED
+}
+
+enum TreatmentReviewOutcome {
+  IMPROVING
+  NO_CHANGE
+  DECLINING
+  GOALS_MET
+  NEEDS_REVISION
+}
+
 enum PlatformRole {
   USER
   SUPER_ADMIN
@@ -72,6 +111,7 @@ enum OrganizationStatus {
 enum AuditEventType {
   ORGANIZATION_CREATED
   ORGANIZATION_STATUS_CHANGED
+  USER_CREATED
   USER_STATUS_CHANGED
   PLATFORM_ROLE_CHANGED
 
@@ -99,8 +139,11 @@ model User {
   patientProfile         Patient?                 @relation("PatientAccount")
   createdPrograms        ExerciseProgram[]        @relation("ProgramCreator")
   createdAssignments     ProgramAssignment[]      @relation("AssignmentCreator")
+  clinicalAssessments    ClinicalAssessment[]     @relation("AssessmentPhysiotherapist")
   sentInvitations        OrganizationInvitation[] @relation("OrganizationInvitationCreator")
   auditEvents            AuditEvent[]             @relation("AuditActor")
+  createdTreatmentPlans  TreatmentPlan[]          @relation("TreatmentPlanCreator")
+  treatmentPlanReviews   TreatmentPlanReview[]    @relation("TreatmentPlanReviewer")
 
   @@index([status])
 }
@@ -114,12 +157,14 @@ model Organization {
   createdAt   DateTime                 @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime                 @updatedAt @db.Timestamptz(3)
 
-  patients           Patient[]
-  careRelationships  CareRelationship[]
-  exercises          Exercise[]
-  programs           ExerciseProgram[]
-  programAssignments ProgramAssignment[]
-  invitations        OrganizationInvitation[]
+  patients            Patient[]
+  careRelationships   CareRelationship[]
+  exercises           Exercise[]
+  clinicalAssessments ClinicalAssessment[]
+  programs            ExerciseProgram[]
+  programAssignments  ProgramAssignment[]
+  invitations         OrganizationInvitation[]
+  treatmentPlans      TreatmentPlan[]
 }
 
 model OrganizationMembership {
@@ -148,11 +193,13 @@ model Patient {
   createdAt      DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  careRelationships  CareRelationship[]
-  userId             String?             @unique
-  user               User?               @relation("PatientAccount", fields: [userId], references: [id], onDelete: SetNull)
-  programAssignments ProgramAssignment[]
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  careRelationships   CareRelationship[]
+  userId              String?              @unique
+  user                User?                @relation("PatientAccount", fields: [userId], references: [id], onDelete: SetNull)
+  programAssignments  ProgramAssignment[]
+  clinicalAssessments ClinicalAssessment[]
+  treatmentPlans      TreatmentPlan[]
 
   @@index([organizationId, lastName, firstName])
 }
@@ -173,6 +220,160 @@ model CareRelationship {
   @@unique([organizationId, patientId, therapistUserId])
   @@index([therapistUserId, status])
   @@index([organizationId, patientId, status])
+}
+
+model ClinicalAssessment {
+  id              String @id @default(cuid())
+  organizationId  String
+  patientId       String
+  therapistUserId String
+
+  assessmentType ClinicalAssessmentType
+  assessedAt     DateTime               @default(now()) @db.Timestamptz(3)
+
+  subjectiveNotes          String?
+  objectiveNotes           String?
+  painScore                Int?
+  painLocation             String?
+  painDescription          String?
+  functionalLimitations    String?
+  clinicalImpression       String?
+  treatmentRecommendations String?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  therapist User @relation("AssessmentPhysiotherapist", fields: [therapistUserId], references: [id], onDelete: Restrict)
+
+  measurements   RangeOfMotionMeasurement[]
+  treatmentPlans TreatmentPlan[]
+
+  @@index([organizationId, patientId, assessedAt])
+  @@index([therapistUserId, assessedAt])
+}
+
+model RangeOfMotionMeasurement {
+  id           String @id @default(cuid())
+  assessmentId String
+
+  bodyRegion         String
+  movement           String
+  side               MeasurementSide
+  movementType       MovementType
+  measurementDegrees Float
+  notes              String?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  assessment ClinicalAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@index([assessmentId])
+}
+
+model TreatmentPlan {
+  id                   String  @id @default(cuid())
+  organizationId       String
+  patientId            String
+  createdByUserId      String
+  clinicalAssessmentId String?
+
+  title         String
+  diagnosis     String?
+  description   String?
+  clinicalNotes String?
+
+  status TreatmentPlanStatus @default(DRAFT)
+
+  startDate        DateTime? @db.Date
+  targetEndDate    DateTime? @db.Date
+  nextReviewDate   DateTime? @db.Date
+  frequencyPerWeek Int?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  patient      Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  createdBy User @relation("TreatmentPlanCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  clinicalAssessment ClinicalAssessment? @relation(fields: [clinicalAssessmentId], references: [id], onDelete: SetNull)
+
+  goals         TreatmentGoal[]
+  interventions TreatmentIntervention[]
+  reviews       TreatmentPlanReview[]
+
+  @@index([organizationId, patientId, status])
+  @@index([createdByUserId, createdAt])
+  @@index([clinicalAssessmentId])
+  @@index([nextReviewDate, status])
+}
+
+model TreatmentGoal {
+  id              String @id @default(cuid())
+  treatmentPlanId String
+
+  description   String
+  targetOutcome String?
+  targetDate    DateTime?           @db.Date
+  status        TreatmentGoalStatus @default(NOT_STARTED)
+  achievedAt    DateTime?           @db.Timestamptz(3)
+
+  sortOrder Int @default(0)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  treatmentPlan TreatmentPlan @relation(fields: [treatmentPlanId], references: [id], onDelete: Cascade)
+
+  @@index([treatmentPlanId, sortOrder])
+  @@index([treatmentPlanId, status])
+}
+
+model TreatmentIntervention {
+  id              String @id @default(cuid())
+  treatmentPlanId String
+
+  interventionType String
+  description      String
+  dosage           String?
+  frequency        String?
+  durationMinutes  Int?
+  notes            String?
+
+  sortOrder Int @default(0)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  treatmentPlan TreatmentPlan @relation(fields: [treatmentPlanId], references: [id], onDelete: Cascade)
+
+  @@index([treatmentPlanId, sortOrder])
+}
+
+model TreatmentPlanReview {
+  id               String @id @default(cuid())
+  treatmentPlanId  String
+  reviewedByUserId String
+
+  reviewedAt      DateTime               @default(now()) @db.Timestamptz(3)
+  outcome         TreatmentReviewOutcome
+  progressSummary String
+  recommendations String?
+  nextReviewDate  DateTime?              @db.Date
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  treatmentPlan TreatmentPlan @relation(fields: [treatmentPlanId], references: [id], onDelete: Cascade)
+
+  reviewedBy User @relation("TreatmentPlanReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([treatmentPlanId, reviewedAt])
+  @@index([reviewedByUserId, reviewedAt])
 }
 
 model Exercise {

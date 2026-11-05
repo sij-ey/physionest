@@ -27,6 +27,9 @@ import MembershipsPage from './pages/platform/MembershipsPage';
 import InvitationsPage from './pages/platform/InvitationsPage';
 import AuditLogsPage from './pages/platform/AuditLogsPage';
 import ProgramsPage from './pages/ProgramsPage';
+import MyPatientsPage from './pages/MyPatientsPage';
+import PatientAssessmentsPage from './pages/PatientAssessmentsPage';
+import TreatmentPlansPage from './pages/TreatmentPlansPage';
 
 export default function App() {
   return (
@@ -90,6 +93,21 @@ export default function App() {
             <Route
               path="/organizations/:organizationId/staff-invitations"
               element={<StaffInvitationsPage />}
+            />
+
+            <Route
+              path="/organizations/:organizationId/patients"
+              element={<MyPatientsPage />}
+            />
+
+            <Route
+              path="/organizations/:organizationId/patients/:patientId/assessments"
+              element={<PatientAssessmentsPage />}
+            />
+
+            <Route
+              path="/organizations/:organizationId/patients/:patientId/treatment-plans"
+              element={<TreatmentPlansPage />}
             />
 
             <Route

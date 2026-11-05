@@ -11,6 +11,8 @@ import { PatientsModule } from './patients/patients.module.js';
 import { ExercisesModule } from './exercises/exercises.module.js';
 import { ProgramsModule } from './programs/programs.module.js';
 import { PlatformAdminModule } from './platform-admin/platform-admin.module.js';
+import { ClinicalAssessmentsModule } from './clinical-assessments/clinical-assessments.module.js';
+import { TreatmentPlansModule } from './treatment-plans/treatment-plans.module.js';
 
 export const { ObserveModule, ObserveInstrument } =
   createObserveModule();
@@ -29,6 +31,8 @@ export const { ObserveModule, ObserveInstrument } =
     ExercisesModule,
     ProgramsModule,
     PlatformAdminModule,
+    ClinicalAssessmentsModule,
+    TreatmentPlansModule,
 
     // ObserveModule.forRoot({
     //   appKey: process.env.OBSERVE_APP_KEY || 'YOUR_APP_KEY',
