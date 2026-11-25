@@ -1,69 +1,140 @@
 
+/* =========================================
+   PLATFORM USERS PAGE
+========================================= */
+
 .platform-users-page {
   display: grid;
   gap: 24px;
+  width: 100%;
+  color: var(--text);
 }
 
+/* =========================================
+   USERS PANEL
+========================================= */
+
 .platform-users-panel {
-  background: white;
-  border: 1px solid #e6eaf0;
-  border-radius: 12px;
-  padding: 24px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-sm);
 }
+
+/* =========================================
+   USERS TOOLBAR
+========================================= */
 
 .platform-users-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 18px;
+  margin-bottom: 22px;
 }
 
 .platform-users-toolbar h2 {
   margin: 0;
+  color: var(--text-h);
   font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
 }
 
 .platform-users-toolbar p {
-  color: #718096;
+  color: var(--text-muted);
   font-size: 13px;
+  line-height: 1.5;
   margin: 7px 0 0;
 }
 
 .platform-users-toolbar input {
   width: 300px;
   max-width: 100%;
-  padding: 11px;
-  border: 1px solid #dce2ea;
-  border-radius: 8px;
-  font: inherit;
+  min-height: 43px;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-size: 13px;
+  outline: none;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
 }
 
+.platform-users-toolbar input::placeholder {
+  color: var(--text-muted);
+}
+
+.platform-users-toolbar input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(20, 125, 131, 0.12);
+}
+
+/* =========================================
+   USERS TABLE
+========================================= */
+
 .platform-users-table-wrapper {
+  width: 100%;
   overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  scrollbar-width: thin;
 }
 
 .platform-users-table {
   width: 100%;
+  min-width: 750px;
   border-collapse: collapse;
   text-align: left;
+  font-family: var(--sans);
   font-size: 13px;
+  background: var(--surface);
 }
 
 .platform-users-table th,
 .platform-users-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid #edf0f4;
+  padding: 15px 14px;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .platform-users-table th {
-  color: #718096;
-  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
 }
 
+.platform-users-table td {
+  color: var(--text);
+}
+
+.platform-users-table tbody tr {
+  transition: background var(--transition);
+}
+
+.platform-users-table tbody tr:hover {
+  background: var(--surface-secondary);
+}
+
+.platform-users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* User identity */
+
 .platform-users-table td:first-child {
-  min-width: 170px;
+  min-width: 190px;
 }
 
 .platform-users-table td:first-child strong,
@@ -71,65 +142,299 @@
   display: block;
 }
 
-.platform-users-table td:first-child small {
-  color: #718096;
-  margin-top: 5px;
+.platform-users-table td:first-child strong {
+  color: var(--text-h);
+  font-weight: 600;
+  font-size: 13px;
 }
+
+.platform-users-table td:first-child small {
+  color: var(--text-muted);
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+/* =========================================
+   USER ROLE BADGES
+========================================= */
 
 .user-role,
 .user-status {
-  display: inline-block;
-  border-radius: 20px;
-  padding: 5px 9px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 30px;
+  padding: 6px 10px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
+/* Administrator */
+
 .user-role.super_admin {
-  color: #285ca0;
-  background: #e9f1ff;
+  color: #27658b;
+  background: #eaf3f9;
 }
+
+/* Standard user */
 
 .user-role.user {
   color: #526176;
   background: #eef1f5;
 }
 
+/* =========================================
+   USER STATUS BADGES
+========================================= */
+
 .user-status.active {
-  color: #16764d;
-  background: #e7f6ee;
+  color: var(--success);
+  background: var(--success-bg);
 }
 
 .user-status.suspended,
 .user-status.deactivated {
-  color: #a33d3d;
-  background: #fceaea;
+  color: var(--danger);
+  background: var(--danger-bg);
 }
+
+/* =========================================
+   USER ACTIONS
+========================================= */
 
 .user-actions {
   display: flex;
+  align-items: center;
   gap: 7px;
 }
 
 .user-actions button {
-  border: 0;
-  border-radius: 6px;
-  padding: 8px 10px;
-  background: #fceaea;
-  color: #a33d3d;
-  font-size: 12px;
+  min-height: 32px;
+  border: 1px solid rgba(196, 61, 75, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 7px 11px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-family: var(--sans);
+  font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+
+.user-actions button:hover:not(:disabled) {
+  background: #ffe3e6;
+  border-color: rgba(196, 61, 75, 0.25);
 }
 
 .user-actions button.role-action {
-  background: #e9f1ff;
-  color: #285ca0;
+  background: var(--primary-light);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.user-actions button.role-action:hover:not(:disabled) {
+  background: var(--accent-bg);
+  border-color: var(--primary);
 }
 
 .user-actions button:disabled {
   opacity: 0.5;
   cursor: wait;
+}
+
+/* =========================================
+   AUDIT DETAILS
+========================================= */
+
+.audit-details {
+  max-width: 260px;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-secondary);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   CREATE USER SECTION
+========================================= */
+
+.platform-create-user-heading {
+  margin-bottom: 24px;
+}
+
+.platform-create-user-heading h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+
+.platform-create-user-heading p {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 7px 0 0;
+}
+
+/* =========================================
+   CREATE USER FORM
+========================================= */
+
+.platform-create-user-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* =========================================
+   FORM FIELDS
+========================================= */
+
+.platform-user-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.platform-user-form-field label {
+  color: var(--text-h);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.platform-user-form-field input,
+.platform-user-form-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-size: 13px;
+  outline: none;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.platform-user-form-field input::placeholder {
+  color: var(--text-muted);
+}
+
+.platform-user-form-field input:hover,
+.platform-user-form-field select:hover {
+  border-color: #a8b9c0;
+}
+
+.platform-user-form-field input:focus,
+.platform-user-form-field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(20, 125, 131, 0.12);
+}
+
+.platform-user-form-field input:disabled,
+.platform-user-form-field select:disabled {
+  background: var(--surface-secondary);
+  cursor: not-allowed;
+}
+
+.platform-user-form-field small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.platform-user-form-field .platform-form-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+/* =========================================
+   CREATE USER ACTIONS
+========================================= */
+
+.platform-create-user-actions {
+  display: flex;
+  align-items: end;
+}
+
+.platform-create-user-actions button {
+  min-height: 44px;
+  padding: 11px 21px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+.platform-create-user-actions button:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: 0 4px 12px rgba(20, 125, 131, 0.18);
+}
+
+.platform-create-user-actions button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.platform-create-user-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* =========================================
+   CREATE USER INFORMATION NOTE
+========================================= */
+
+.platform-create-user-note {
+  margin: 22px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+  .platform-users-panel {
+    padding: 22px;
+  }
+
+  .platform-create-user-form {
+    gap: 17px;
+  }
 }
 
 @media (max-width: 700px) {
@@ -140,129 +445,50 @@
 
   .platform-users-toolbar input {
     width: 100%;
-    box-sizing: border-box;
   }
-}
 
-.audit-details {
-  max-width: 260px;
-  max-height: 120px;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 11px;
-}
-
-
-/* Create clinic user form */
-
-.platform-create-user-heading {
-  margin-bottom: 22px;
-}
-
-.platform-create-user-heading h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.platform-create-user-heading p {
-  color: #718096;
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 7px 0 0;
-}
-
-.platform-create-user-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.platform-user-form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-}
-
-.platform-user-form-field label {
-  color: #344054;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.platform-user-form-field input,
-.platform-user-form-field select {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 43px;
-  padding: 10px 12px;
-  border: 1px solid #dce2ea;
-  border-radius: 8px;
-  background: white;
-  color: #263244;
-  font: inherit;
-  font-size: 13px;
-}
-
-.platform-user-form-field input:focus,
-.platform-user-form-field select:focus {
-  outline: 2px solid #c9dcff;
-  border-color: #3975c6;
-}
-
-.platform-user-form-field small {
-  color: #718096;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.platform-user-form-field .platform-form-error {
-  color: #b42318;
-}
-
-.platform-create-user-actions {
-  display: flex;
-  align-items: end;
-}
-
-.platform-create-user-actions button {
-  min-height: 43px;
-  padding: 10px 20px;
-  border: 0;
-  border-radius: 8px;
-  background: #285ca0;
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.platform-create-user-actions button:hover:not(:disabled) {
-  background: #1f4d87;
-}
-
-.platform-create-user-actions button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.platform-create-user-note {
-  margin: 20px 0 0;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: #f5f7fa;
-  color: #526176;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-@media (max-width: 700px) {
   .platform-create-user-form {
     grid-template-columns: 1fr;
   }
 
   .platform-create-user-actions button {
     width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .platform-users-panel {
+    padding: 18px 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .platform-users-toolbar h2 {
+    font-size: 16px;
+  }
+
+  .platform-create-user-heading h2 {
+    font-size: 17px;
+  }
+
+  .platform-create-user-form {
+    gap: 16px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.user-actions button:focus-visible,
+.platform-create-user-actions button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-users-table tbody tr,
+  .user-actions button,
+  .platform-create-user-actions button {
+    transition: none;
   }
 }

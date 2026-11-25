@@ -5,6 +5,7 @@ import {
   type CreatedInvitation,
   type InvitableRole,
 } from '../lib/invitations-api';
+import "./StaffInvitationsPage.css"
 
 export default function StaffInvitationsPage() {
   const { organizations } = useAuth();
@@ -70,25 +71,40 @@ export default function StaffInvitationsPage() {
 
   if (permittedOrganizations.length === 0) {
     return (
-      <main>
-        <h1>Invite staff</h1>
-        <p>
-          You need an active clinic owner or clinic administrator membership
-          to invite staff.
-        </p>
+      <main className="staff-invitations-page">
+        <section className="staff-invitations-empty">
+          <span className="staff-invitations-eyebrow">
+            Clinic management
+          </span>
+          <h1>Invite clinic staff</h1>
+          <p>
+            You need an active clinic owner or clinic administrator
+            membership to invite staff.
+          </p>
+        </section>
       </main>
     );
   }
 
   return (
-    <main>
+    <main className="staff-invitations-page">
+      <header className="staff-invitations-header">
+      <span className="staff-invitations-eyebrow">
+        Clinic management
+      </span>
       <h1>Invite clinic staff</h1>
       <p>
         Invitations expire after seven days. Only invite people who should
         have access to this clinic.
       </p>
+      </header>
 
-      <form onSubmit={handleSubmit}>
+      <section className="staff-invitations-form-panel">
+      <h2>Staff invitation details</h2>
+      <p className="staff-invitations-form-description">
+        Enter the staff member's email and select their clinic role.
+      </p>
+      <form className="staff-invitations-form" onSubmit={handleSubmit}>
         {permittedOrganizations.length > 1 && (
           <label>
             Clinic
@@ -139,31 +155,68 @@ export default function StaffInvitationsPage() {
           {loading ? 'Creating invitation…' : 'Create invitation'}
         </button>
       </form>
+      </section>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="staff-invitations-error" role="alert">{error}</p>}
 
       {result && (
-        <section aria-live="polite">
-          <h2>Invitation created</h2>
-          <p>Email: {result.invitation.email}</p>
-          <p>Role: {result.invitation.role}</p>
-          <p>
-            Expires: {new Date(result.invitation.expiresAt).toLocaleString()}
-          </p>
+        <section
+          className="staff-invitation-result"
+          aria-live="polite"
+        >
+          <div className="staff-invitation-result-header">
+            <div>
+              <span className="staff-invitation-success-label">
+                Invitation successful
+              </span>
+              <h2>Invitation created</h2>
+              <p>Your staff invitation is ready.</p>
+            </div>
+          </div>
+
+          <div className="staff-invitation-details">
+            <div>
+              <span>Email address</span>
+              <strong>{result.invitation.email}</strong>
+            </div>
+
+            <div>
+              <span>Assigned role</span>
+              <strong>{result.invitation.role}</strong>
+            </div>
+
+            <div>
+              <span>Expiration date</span>
+              <strong>
+                {new Date(result.invitation.expiresAt).toLocaleString()}
+              </strong>
+            </div>
+          </div>
 
           {invitationLink ? (
-            <>
+            <div className="staff-invitation-link">
+              <label htmlFor="invitation-link">
+                Invitation link
+              </label>
+
               <p>
-                Development invitation link. Share it only with the intended
-                recipient:
+                Share this development invitation link only with the
+                intended recipient.
               </p>
-              <input readOnly value={invitationLink} aria-label="Invitation link" />
+
+              <input
+                id="invitation-link"
+                readOnly
+                value={invitationLink}
+                aria-label="Invitation link"
+              />
+
               <button type="button" onClick={copyInvitationLink}>
                 Copy invitation link
               </button>
-            </>
+            </div>
           ) : (
-            <p>
+            <p className="staff-invitation-email-notice">
               The invitation was created. Email delivery must be configured
               to send the invitation link automatically.
             </p>

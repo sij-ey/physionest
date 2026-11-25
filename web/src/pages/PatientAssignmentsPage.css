@@ -1,45 +1,178 @@
 
+/* =========================================
+   PATIENT REHABILITATION PROGRAMS
+========================================= */
+
 .patient-programs {
-  width: min(1000px, 100% - 32px);
+  width: 100%;
+  max-width: 1500px;
   margin: 0 auto;
-  padding: 32px 0;
+  padding: 30px 32px 50px;
+  box-sizing: border-box;
+  color: var(--text);
+  font-family: var(--sans);
 }
+
+/* =========================================
+   PROGRAM CARDS
+========================================= */
 
 .patient-program,
 .patient-exercise {
-  margin-top: 20px;
-  padding: 20px;
-  border: 1px solid #dfe5eb;
-  border-radius: 12px;
+  margin-top: 22px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
 }
+
+.patient-program:hover,
+.patient-exercise:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow);
+}
+
+/* =========================================
+   PROGRAM CONTENT
+========================================= */
+
+.patient-program h2,
+.patient-program h3,
+.patient-exercise h3 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: var(--text-h);
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+
+.patient-program h2 {
+  font-size: 19px;
+}
+
+.patient-program h3,
+.patient-exercise h3 {
+  font-size: 16px;
+}
+
+.patient-program p,
+.patient-exercise p {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   EXERCISE CARDS
+========================================= */
+
+.patient-exercise {
+  margin-top: 16px;
+  padding: 20px;
+  background: var(--surface-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.patient-exercise:hover {
+  background: var(--surface);
+}
+
+/* =========================================
+   EXERCISE ACTIONS
+========================================= */
 
 .patient-exercise-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .patient-programs button {
   min-height: 42px;
   padding: 10px 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    color var(--transition);
 }
 
+.patient-programs button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.patient-programs button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   DISABLED BUTTONS
+========================================= */
+
 .patient-programs button:disabled {
-  cursor: wait;
-  opacity: 0.6;
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+  .patient-programs {
+    padding: 26px 22px 42px;
+  }
 }
 
 @media (max-width: 560px) {
   .patient-programs {
-    width: calc(100% - 24px);
+    width: 100%;
+    padding: 20px 16px 36px;
   }
 
   .patient-program,
   .patient-exercise {
-    padding: 14px;
+    padding: 17px;
+    margin-top: 16px;
+  }
+
+  .patient-exercise-actions {
+    gap: 9px;
+  }
+
+  .patient-exercise-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .patient-program,
+  .patient-exercise,
+  .patient-programs button {
+    transition: none;
   }
 }

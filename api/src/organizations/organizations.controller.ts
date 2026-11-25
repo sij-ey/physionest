@@ -22,8 +22,12 @@ import { OrganizationRole } from '@prisma/client';
 import { EmailVerifiedGuard } from '../auth/email-verified.guard.js';
 import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { OrganizationsService } from './organizations.service.js';
+import { AssignExistingMemberDto } from './dto/assign-existing-member.dto.js';
 
 interface OrganizationRequest {
+  appUser: {
+    id: string;
+  };
   organizationMembership: {
     role: OrganizationRole;
   };
@@ -73,6 +77,28 @@ export class OrganizationsController {
       role: request.organizationMembership.role,
     };
   }
+
+    @Post(':organizationId/memberships')
+    @RequireOrganizationRoles(
+      OrganizationRole.OWNER,
+      OrganizationRole.CLINIC_ADMIN,
+    )
+    @ApiOperation({
+      summary: 'Add an existing registered user to a clinic',
+      description:
+        'Allows clinic owners and administrators to assign permitted clinic roles to existing users.',
+    })
+    assignExistingMember(
+      @Param('organizationId') organizationId: string,
+      @Req() request: OrganizationRequest,
+      @Body() dto: AssignExistingMemberDto,
+    ) {
+      return this.organizationsService.assignExistingMember(
+        request.appUser.id,
+        organizationId,
+        dto,
+      );
+    }
 
   @Post()
   @UseGuards(FirebaseAuthGuard, EmailVerifiedGuard)

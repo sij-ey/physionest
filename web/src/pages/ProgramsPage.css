@@ -1,79 +1,139 @@
 
+/* =========================================
+   PROGRAM MANAGEMENT PAGE
+========================================= */
+
 .programs-page {
-  width: min(1200px, calc(100% - 40px));
-  margin: 35px auto;
-  color: #172033;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 30px 32px 50px;
+  box-sizing: border-box;
+  color: var(--text);
+  font-family: var(--sans);
 }
+
+/* =========================================
+   PAGE HEADER
+========================================= */
 
 .programs-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
   margin-bottom: 30px;
 }
 
 .programs-header h1 {
-  margin: 5px 0;
-  font-size: 30px;
+  margin: 5px 0 8px;
+  color: var(--text-h);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
 }
 
 .programs-header p {
-  color: #687386;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .programs-eyebrow {
-  font-size: 12px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.2px;
 }
+
+/* =========================================
+   PRIMARY BUTTON
+========================================= */
 
 .program-primary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  min-height: 43px;
   padding: 11px 18px;
-  border-radius: 8px;
-  background: #176b55;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--primary);
   color: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
   text-decoration: none;
-  font-weight: 600;
-  border: none;
   cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
 }
 
 .program-primary-button:hover {
-  background: #10523f;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  box-shadow: var(--shadow-sm);
 }
+
+.program-primary-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   PROGRAM STATISTICS
+========================================= */
 
 .program-statistics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-  margin-bottom: 35px;
+  margin-bottom: 36px;
 }
 
 .program-statistics article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
   padding: 22px;
-  border: 1px solid #e2e7ed;
-  border-radius: 12px;
-  background: white;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.program-statistics article:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow);
 }
 
 .program-statistics span {
-  display: block;
-  color: #687386;
-  font-size: 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 550;
 }
 
 .program-statistics strong {
   display: block;
-  margin-top: 12px;
-  font-size: 27px;
+  color: var(--text-h);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.2;
 }
 
+/* =========================================
+   PROGRAM LIST SECTION
+========================================= */
+
 .program-list-section {
-  margin-top: 25px;
+  margin-top: 32px;
 }
 
 .program-section-heading {
@@ -81,12 +141,22 @@
 }
 
 .program-section-heading h2 {
-  margin-bottom: 5px;
+  margin: 0 0 7px;
+  color: var(--text-h);
+  font-size: 19px;
+  font-weight: 650;
 }
 
 .program-section-heading p {
-  color: #687386;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
+
+/* =========================================
+   PROGRAM GRID
+========================================= */
 
 .program-grid {
   display: grid;
@@ -94,111 +164,239 @@
   gap: 18px;
 }
 
+/* =========================================
+   PROGRAM CARDS
+========================================= */
+
 .program-card {
-  padding: 22px;
-  border: 1px solid #e2e7ed;
-  border-radius: 12px;
-  background: white;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 23px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
 }
+
+.program-card:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+/* Card top */
 
 .program-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .program-version,
 .program-status {
-  font-size: 12px;
-  padding: 5px 9px;
+  display: inline-flex;
+  align-items: center;
   border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .program-version {
-  background: #eef2f6;
-  color: #475569;
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
 }
 
 .program-status.published {
-  background: #e3f5ed;
-  color: #176b45;
+  background: #e8f6ef;
+  color: #18734e;
 }
 
 .program-status.draft {
-  background: #fff3d9;
-  color: #93620a;
+  background: #fff5df;
+  color: #94630b;
 }
 
+/* Card title */
+
 .program-card h3 {
-  margin: 18px 0 8px;
-  font-size: 19px;
+  margin: 19px 0 8px;
+  color: var(--text-h);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
 }
 
 .program-description {
   min-height: 42px;
-  color: #687386;
-  line-height: 1.5;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
 }
+
+/* Program details */
 
 .program-card-details {
   display: grid;
-  gap: 9px;
+  gap: 11px;
   margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid #edf0f3;
-  font-size: 13px;
-  color: #586477;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
 }
+
+/* Card actions */
 
 .program-card-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  margin-top: 20px;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
 }
 
 .program-card-actions a {
-  color: #176b55;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  background: var(--primary-light);
+  font-size: 12px;
+  font-weight: 650;
   text-decoration: none;
+  transition: var(--transition);
 }
 
 .program-card-actions a:hover {
-  text-decoration: underline;
+  color: var(--primary-hover);
+  background: var(--primary-bg);
 }
 
+/* =========================================
+   EMPTY STATE
+========================================= */
+
 .program-empty-state {
-  padding: 45px 20px;
+  padding: 48px 24px;
   text-align: center;
-  border: 1px dashed #cbd5df;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.program-empty-state h2,
+.program-empty-state h3 {
+  margin: 0 0 10px;
+  color: var(--text-h);
+  font-size: 17px;
 }
 
 .program-empty-state p {
-  color: #687386;
-  margin-bottom: 20px;
+  max-width: 440px;
+  margin: 0 auto 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.7;
 }
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
 
 .program-message.error {
-  padding: 12px 15px;
-  border-radius: 8px;
-  background: #fff0f0;
-  color: #a32626;
+  margin-bottom: 20px;
+  padding: 13px 16px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-@media (max-width: 700px) {
-  .programs-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
-  .program-statistics,
+@media (max-width: 1000px) {
   .program-grid {
     grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 760px) {
   .programs-page {
-    width: calc(100% - 28px);
-    margin: 22px auto;
+    padding: 24px 20px 40px;
+  }
+
+  .programs-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .program-statistics {
+    gap: 12px;
+  }
+
+  .program-statistics article {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .programs-page {
+    padding: 20px 15px 36px;
+  }
+
+  .program-statistics {
+    grid-template-columns: 1fr;
+  }
+
+  .program-statistics article {
+    padding: 17px;
+  }
+
+  .program-card {
+    padding: 18px;
+  }
+
+  .program-card-actions {
+    justify-content: stretch;
+  }
+
+  .program-card-actions a {
+    flex: 1;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .program-card,
+  .program-statistics article,
+  .program-primary-button,
+  .program-card-actions a {
+    transition: none;
+    transform: none;
   }
 }

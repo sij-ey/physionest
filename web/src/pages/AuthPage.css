@@ -1,93 +1,271 @@
+
+/* =========================================
+   AUTHENTICATION PAGE
+========================================= */
+
 .auth-page {
   min-height: 100vh;
+  width: 100%;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: #eef7fb;
-  font-family: Arial, sans-serif;
+  padding: 32px 20px;
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(20, 125, 131, 0.06),
+      transparent 35%
+    ),
+    var(--bg);
+  font-family: var(--sans);
 }
+
+/* =========================================
+   AUTHENTICATION CARD
+========================================= */
 
 .auth-card {
   width: 100%;
-  max-width: 420px;
-  padding: 32px;
-  border-radius: 16px;
-  background: white;
-  box-shadow: 0 10px 35px rgb(15 50 70 / 10%);
+  max-width: 440px;
+  padding: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
 }
+
+/* =========================================
+   BRANDING
+========================================= */
 
 .auth-card h1 {
-  margin-bottom: 8px;
-  color: #087eae;
+  margin: 0 0 8px;
+  color: var(--text-h);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.3;
 }
 
-.auth-card h2 {
-  margin-top: 24px;
+.auth-card > p {
+  margin: 0 0 24px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.auth-card h2 {
+  margin: 24px 0 14px;
+  color: var(--text-h);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* =========================================
+   AUTHENTICATION TABS
+========================================= */
 
 .auth-tabs {
   display: flex;
-  gap: 12px;
+  gap: 5px;
+  padding: 5px;
   margin: 24px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
 }
 
 .auth-tabs button {
   flex: 1;
-  padding: 10px;
-  border: 1px solid #b9dce9;
-  border-radius: 8px;
-  background: #f7fbfd;
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background var(--transition),
+    color var(--transition),
+    box-shadow var(--transition);
 }
 
-.auth-card form,
+.auth-tabs button:hover {
+  color: var(--primary);
+}
+
+.auth-tabs button.active,
+.auth-tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* =========================================
+   AUTHENTICATION FORM
+========================================= */
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .auth-card label {
   display: flex;
   flex-direction: column;
-}
-
-.auth-card form {
-  gap: 16px;
-}
-
-.auth-card label {
   gap: 8px;
-  font-size: 14px;
+  color: var(--text-h);
+  font-size: 13px;
   font-weight: 600;
 }
 
 .auth-card input {
   box-sizing: border-box;
   width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font: inherit;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  outline: none;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition),
+    background var(--transition);
 }
 
+.auth-card input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.auth-card input:hover {
+  border-color: #a8b9c0;
+}
+
+.auth-card input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(20, 125, 131, 0.12);
+}
+
+.auth-card input:disabled {
+  background: var(--surface-secondary);
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SUBMIT BUTTON
+========================================= */
+
 .auth-card form > button {
-  padding: 13px;
-  border: 0;
-  border-radius: 8px;
-  background: #087eae;
-  color: white;
-  font-weight: 700;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 5px;
+  padding: 12px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+.auth-card form > button:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: 0 4px 12px rgba(20, 125, 131, 0.2);
+}
+
+.auth-card form > button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.auth-card form > button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
 .auth-card button:disabled {
-  cursor: wait;
   opacity: 0.6;
+  cursor: wait;
+  box-shadow: none;
 }
+
+/* =========================================
+   ERROR MESSAGES
+========================================= */
 
 .auth-error {
-  color: #b42318;
+  padding: 11px 13px;
+  border: 1px solid rgba(196, 61, 75, 0.18);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
+/* =========================================
+   AUTHENTICATION LINKS
+========================================= */
+
+.auth-card a {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.auth-card a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
 @media (max-width: 480px) {
+  .auth-page {
+    padding: 20px 14px;
+    align-items: center;
+  }
+
   .auth-card {
-    padding: 24px;
+    padding: 26px 22px;
+    border-radius: var(--radius-lg);
+  }
+
+  .auth-card h1 {
+    font-size: 25px;
+  }
+
+  .auth-tabs {
+    margin: 20px 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .auth-card {
+    padding: 22px 17px;
   }
 }

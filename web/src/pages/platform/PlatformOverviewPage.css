@@ -1,66 +1,172 @@
 
+/* =========================================
+   PLATFORM PAGE HEADING
+========================================= */
+
 .platform-page-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 26px;
+  gap: 20px;
+  margin-bottom: 28px;
 }
 
 .platform-page-heading h1 {
   margin: 0;
-  font-size: 25px;
+  color: var(--text-h);
+  font-family: var(--heading);
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
 }
 
 .platform-page-heading p {
   margin: 8px 0 0;
-  color: #718096;
+  color: var(--text-muted);
   font-size: 14px;
+  line-height: 1.6;
 }
+
+/* =========================================
+   PLATFORM STATISTICS GRID
+========================================= */
 
 .platform-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
+  margin-bottom: 26px;
 }
+
+/* =========================================
+   PLATFORM STATISTIC CARDS
+========================================= */
 
 .platform-stat-card {
-  background: white;
-  padding: 22px;
-  border: 1px solid #e6eaf0;
-  border-radius: 12px;
+  position: relative;
+  min-width: 0;
+  background: var(--surface);
+  padding: 23px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   display: grid;
   gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    border-color var(--transition);
 }
+
+.platform-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow);
+}
+
+/* Statistic label */
 
 .platform-stat-card span {
-  color: #66758a;
+  color: var(--text-muted);
   font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
 }
+
+/* Statistic value */
 
 .platform-stat-card strong {
+  color: var(--text-h);
   font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
+
+/* Supporting information */
 
 .platform-stat-card small {
-  color: #8592a3;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
+/* =========================================
+   PLATFORM ERROR NOTIFICATIONS
+========================================= */
+
 .platform-error {
-  padding: 14px;
-  background: #fff0f0;
-  border: 1px solid #f2caca;
-  color: #a32d2d;
-  border-radius: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--danger-bg);
+  border: 1px solid rgba(196, 61, 75, 0.16);
+  color: var(--danger);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
 @media (max-width: 900px) {
   .platform-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .platform-page-heading h1 {
+    font-size: 24px;
   }
 }
 
 @media (max-width: 520px) {
+  .platform-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .platform-page-heading h1 {
+    font-size: 23px;
+  }
+
+  .platform-page-heading p {
+    font-size: 13px;
+  }
+
   .platform-stats-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .platform-stat-card {
+    padding: 19px;
+  }
+
+  .platform-stat-card strong {
+    font-size: 27px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-stat-card {
+    transition: none;
+  }
+
+  .platform-stat-card:hover {
+    transform: none;
   }
 }

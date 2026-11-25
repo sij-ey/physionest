@@ -1,36 +1,62 @@
 
+/* =========================================
+   PLATFORM SHELL
+========================================= */
+
 .platform-shell {
   min-height: 100vh;
+  width: 100%;
   display: flex;
-  background: #f5f7fb;
-  color: #182230;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
 }
 
+/* =========================================
+   SIDEBAR
+========================================= */
+
 .platform-sidebar {
-  width: 250px;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
   flex-shrink: 0;
-  background: #132238;
-  color: white;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  background: #153b45;
+  color: #ffffff;
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  transition: width var(--transition);
 }
+
+/* =========================================
+   BRAND
+========================================= */
 
 .platform-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 8px 32px;
+  padding: 2px 8px 30px;
+  min-width: 0;
 }
 
 .platform-brand-icon {
   width: 42px;
   height: 42px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #2775d7;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 19px;
   font-weight: 800;
+  box-shadow: 0 4px 10px rgba(20, 125, 131, 0.2);
 }
 
 .platform-brand strong,
@@ -38,87 +64,158 @@
   display: block;
 }
 
+.platform-brand strong {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
 .platform-brand span {
-  color: #aab9cc;
-  font-size: 12px;
+  color: #b2c9cc;
+  font-size: 11px;
   margin-top: 3px;
 }
 
+/* =========================================
+   NAVIGATION LABELS
+========================================= */
+
 .platform-nav-label {
-  color: #899bb1;
+  color: #9ab2b7;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.2px;
-  padding: 12px 10px;
+  letter-spacing: 1.1px;
+  padding: 16px 12px 9px;
+  text-transform: uppercase;
 }
+
+/* =========================================
+   NAVIGATION
+========================================= */
 
 .platform-nav {
   display: grid;
-  gap: 6px;
+  gap: 5px;
 }
 
 .platform-nav a {
   display: flex;
   gap: 12px;
   align-items: center;
+  min-height: 44px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
   text-decoration: none;
-  color: #c5d1df;
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.platform-nav a.active {
-  background: #24456d;
-  color: white;
+  color: #c3d4d7;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background var(--transition),
+    color var(--transition);
 }
 
 .platform-nav a:hover {
-  background: #203a59;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
+
+.platform-nav a.active {
+  background: rgba(20, 125, 131, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #55c2bd;
+}
+
+.platform-nav a:focus-visible {
+  outline: 2px solid #76d5cf;
+  outline-offset: 2px;
+}
+
+.platform-nav a svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   SIDEBAR FOOTER
+========================================= */
 
 .platform-sidebar-footer {
   margin-top: auto;
-  padding: 16px 8px 0;
-  border-top: 1px solid #30445c;
+  padding: 18px 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: grid;
-  gap: 9px;
+  gap: 10px;
   overflow-wrap: anywhere;
 }
 
 .platform-admin-label {
-  color: #8db8ed;
+  color: #76c7c3;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .platform-sidebar-footer strong {
+  color: #ffffff;
   font-size: 12px;
+  font-weight: 600;
 }
 
 .platform-sidebar-footer button {
-  color: white;
-  background: transparent;
-  border: 1px solid #53667c;
-  border-radius: 7px;
-  padding: 9px;
+  width: 100%;
+  min-height: 38px;
+  color: #e0ebed;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
 }
+
+.platform-sidebar-footer button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* =========================================
+   MAIN AREA
+========================================= */
 
 .platform-main {
   flex: 1;
   min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
+/* =========================================
+   TOPBAR
+========================================= */
+
 .platform-topbar {
-  height: 76px;
-  background: white;
-  border-bottom: 1px solid #e7ebf0;
+  min-height: var(--header-height);
+  height: var(--header-height);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   padding: 0 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 .platform-topbar strong,
@@ -126,53 +223,120 @@
   display: block;
 }
 
+.platform-topbar strong {
+  color: var(--text-h);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
 .platform-topbar span {
   font-size: 12px;
-  color: #718096;
+  color: var(--text-muted);
   margin-top: 4px;
 }
+
+/* =========================================
+   USER INDICATOR
+========================================= */
 
 .platform-user-indicator {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  color: var(--text-h);
   font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .platform-online-dot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: #16a36a;
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-bg);
 }
 
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
 .platform-content {
-  padding: 30px 32px;
+  width: 100%;
   max-width: 1500px;
-  margin: auto;
+  padding: 30px 32px;
+  margin: 0 auto;
+  flex: 1;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1024px) {
+  .platform-sidebar {
+    width: 230px;
+    min-width: 230px;
+  }
+
+  .platform-topbar {
+    padding: 0 24px;
+  }
+
+  .platform-content {
+    padding: 26px 24px;
+  }
 }
 
 @media (max-width: 760px) {
   .platform-shell {
-    display: block;
+    display: flex;
+    flex-direction: column;
   }
 
   .platform-sidebar {
-    width: auto;
-    padding: 14px;
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    height: auto;
+    position: relative;
+    padding: 12px 14px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
   }
 
   .platform-brand {
-    padding-bottom: 12px;
+    padding: 2px 6px 12px;
+  }
+
+  .platform-brand-icon {
+    width: 36px;
+    height: 36px;
   }
 
   .platform-nav {
     display: flex;
+    gap: 5px;
     overflow-x: auto;
+    padding: 4px 0 7px;
+    scrollbar-width: none;
+  }
+
+  .platform-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .platform-nav a {
+    flex-shrink: 0;
     white-space: nowrap;
+    min-height: 40px;
+    padding: 9px 12px;
+  }
+
+  .platform-nav a.active {
+    box-shadow: inset 0 -2px 0 #55c2bd;
   }
 
   .platform-nav-label,
@@ -180,11 +344,60 @@
     display: none;
   }
 
+  .platform-main {
+    min-height: auto;
+  }
+
   .platform-topbar {
-    padding: 0 16px;
+    height: 64px;
+    min-height: 64px;
+    padding: 0 18px;
   }
 
   .platform-content {
-    padding: 20px 16px;
+    padding: 22px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .platform-sidebar {
+    padding: 10px 12px;
+  }
+
+  .platform-brand strong {
+    font-size: 15px;
+  }
+
+  .platform-topbar {
+    padding: 0 14px;
+  }
+
+  .platform-topbar strong {
+    font-size: 13px;
+  }
+
+  .platform-topbar span {
+    font-size: 11px;
+  }
+
+  .platform-user-indicator {
+    font-size: 11px;
+    gap: 7px;
+  }
+
+  .platform-content {
+    padding: 18px 14px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-sidebar,
+  .platform-nav a,
+  .platform-sidebar-footer button {
+    transition: none;
   }
 }
